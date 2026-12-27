@@ -1,0 +1,1 @@
+export { MentorRepository } from "./mentor.repository";

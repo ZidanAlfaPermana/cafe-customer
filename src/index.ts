@@ -1,27 +1,56 @@
-import express, { Application, Request, Response } from "express";
-import dotenv from "dotenv";
+import "reflect-metadata";
+import {app} from "./app";
+import { AppDataSource } from "./config/database.config";
+import { config } from "./config/env.config";
+import { logger } from "./utils/logger";
+import type { Server } from "http";
 
-dotenv.config();
+let server: Server;
 
-const app: Application = express();
-const PORT = Number(process.env.PORT) || 3000;
+function shutdown(sinyal: string, kodeKeluar: number = 0): void {
+    logger.info(`Menerima ${sinyal}, mematikan server...`);
 
-// Middleware bawaan — parse JSON body otomatis
-app.use(express.json());
+    setTimeout(() => {
+        logger.error("Shutdown paksa karena timeout");
+        process.exit(1);
+    }, 10_000).unref();
 
-// Route pertama
-app.get("/", (req: Request, res: Response) => {
-    res.json({ pesan: "API Magang Batch 4 berjalan" });
-});
+    server.close(async () => {
+        try {
+            await AppDataSource.destroy();
+            logger.info("Server dan koneksi database ditutup dengan rapi");
+            process.exit(kodeKeluar);
+        } catch (err) {
+            logger.error("Gagal menutup database", { error: String(err) });
+            process.exit(1);
+        }
+    });
+}
 
-app.get("/health", (req: Request, res: Response) => {
-    res.json({
-        status: "ok",
-        uptime: process.uptime(),
-        waktu: new Date().toISOString(),
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+
+process.on("unhandledRejection", (reason) => {
+    logger.error("unhandledRejection", {
+        error: reason instanceof Error ? reason.stack : String(reason),
     });
 });
 
-app.listen(PORT, () => {
-    console.log(`Server berjalan di http://localhost:${PORT}`);
+process.on("uncaughtException", (err) => {
+    logger.error("uncaughtException", { error: err.stack });
+    shutdown("uncaughtException", 1);
+});
+
+async function bootstrap(): Promise<void> {
+    await AppDataSource.initialize();
+    logger.info("Database terhubung");
+
+    server = app.listen(config.app.port, () => {
+        logger.info(`Server berjalan di http://localhost:${config.app.port}`);
+    });
+}
+
+bootstrap().catch((err) => {
+    logger.error("Gagal start", { error: err instanceof Error ? err.stack : String(err) });
+    process.exit(1);
 });

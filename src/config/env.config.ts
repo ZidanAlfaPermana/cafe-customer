@@ -1,9 +1,7 @@
-// src/config/env.config.ts
 import dotenv from "dotenv";
 
 dotenv.config();
 
-// Helper: pastikan variable ada, kalau tidak langsung error saat start
 function wajibAda(nama: string): string {
     const nilai = process.env[nama];
     if (!nilai) {
@@ -31,9 +29,22 @@ export const config = {
     },
     jwt: {
         secret: wajibAda("JWT_SECRET"),
+        expiresIn: wajibAda("JWT_EXPIRES_IN"),
+        refreshExpiresIn: wajibAda("JWT_REFRESH_EXPIRES_IN"),
+        refreshSecret: wajibAda("JWT_REFRESH_SECRET"),
+        accessExpiresIn: opsional("JWT_ACCESS_EXPIRES_IN", "15m"),
+    },
+    cors: {
+        origins: opsional("CORS_ORIGINS", "http://localhost:5173").split(","),
+    },
+    docs: {
+        enabled:
+            opsional("DOCS_ENABLED", process.env.NODE_ENV === "production" ? "false" : "true") === "true",
+    },
+    cookie: {
+        secure: opsional("COOKIE_SECURE", process.env.NODE_ENV === "production" ? "true" : "false") === "true",
     },
 } as const;
 
-// Helper untuk cek environment
 export const isDev  = config.app.env === "development";
 export const isProd = config.app.env === "production";

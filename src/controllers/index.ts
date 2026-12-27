@@ -1,0 +1,1 @@
+export * as MentorController from './mentor.controller';
