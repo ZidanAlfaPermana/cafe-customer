@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../cart/useCart'
+import {getTableCode} from '../lib/table'
 
 export default function Header({ children }: { children?: ReactNode }) {
   const { totalQuantity } = useCart()
@@ -13,7 +14,7 @@ export default function Header({ children }: { children?: ReactNode }) {
         {children && <div className="order-last w-full sm:order-none sm:w-72">{children}</div>}
 
         <div className="flex items-center gap-4 text-sm font-medium">
-          <span>🪑 Table 12</span>
+          <span>{getTableCode()}</span>
           <Link to="/keranjang" aria-label={`Keranjang, ${totalQuantity} item`} className="relative text-lg">
             🛒
             {totalQuantity > 0 && (

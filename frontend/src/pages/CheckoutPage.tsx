@@ -8,8 +8,7 @@ import { useCart } from '../cart/useCart'
 import { formatRupiah } from '../lib/format'
 import type { CafeConfig } from '../types/config'
 import Header from '../components/Header'
-
-const TABLE_CODE = '12' // sementara, nanti dari QR meja
+import { getTableCode } from '../lib/table'
 
 const schema = z.object({
   customerName: z
@@ -44,7 +43,6 @@ const card =
 
 const field =
   'mt-2 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 outline-none focus:border-amber-800 focus:ring-1 focus:ring-amber-800'
-
 
 export default function CheckoutPage() {
   const query = useQuery({
@@ -87,7 +85,6 @@ export default function CheckoutPage() {
   return <CheckoutForm config={query.data} />
 }
 
-
 function CheckoutForm({
   config,
 }: {
@@ -119,7 +116,6 @@ function CheckoutForm({
     },
   })
 
-
   if (items.length === 0 && !mutation.isSuccess) {
     return (
       <Navigate
@@ -129,15 +125,13 @@ function CheckoutForm({
     )
   }
 
-
   const single =
     config.pickupMethods.length === 1
-
 
   function onSubmit(values: FormValues) {
     mutation.mutate(
       {
-        tableCode: TABLE_CODE,
+        tableCode: getTableCode(),
 
         customerName:
           values.customerName,
@@ -173,18 +167,13 @@ function CheckoutForm({
     )
   }
 
-
   return (
     <div className="min-h-screen bg-[#f8f3eb] text-stone-900">
 
-      {/* ================= HEADER ================= */}
       <Header />
 
-
-      {/* ================= MAIN ================= */}
       <main className="mx-auto max-w-5xl px-6 py-8">
 
-        {/* Back */}
         <Link
           to="/keranjang"
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-stone-600 transition hover:text-stone-900"
@@ -192,23 +181,17 @@ function CheckoutForm({
           ← Back
         </Link>
 
-
-        {/* Title */}
         <h1 className="text-3xl font-bold tracking-tight">
           Checkout
         </h1>
 
-
-        {/* ================= CONTENT ================= */}
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="mt-7 grid gap-6 md:grid-cols-2"
         >
 
-          {/* ================= CUSTOMER INFO ================= */}
           <div className={card}>
 
-            {/* Customer Name */}
             <label
               className="font-bold"
               htmlFor="customerName"
@@ -229,8 +212,6 @@ function CheckoutForm({
               </p>
             )}
 
-
-            {/* ================= PICKUP METHOD ================= */}
             <h2 className="mt-6 font-bold">
               Pickup Method
             </h2>
@@ -279,8 +260,6 @@ function CheckoutForm({
               </p>
             )}
 
-
-            {/* ================= ORDER NOTE ================= */}
             <label
               className="mt-6 block font-bold"
               htmlFor="note"
@@ -306,16 +285,12 @@ function CheckoutForm({
 
           </div>
 
-
-          {/* ================= ORDER SUMMARY ================= */}
           <div className={`${card} self-start`}>
 
             <h2 className="text-lg font-bold">
               Order Summary
             </h2>
 
-
-            {/* Items */}
             <div className="mt-4 space-y-3">
 
               {items.map((item) => (
@@ -324,8 +299,7 @@ function CheckoutForm({
                   className="flex justify-between gap-4 text-sm"
                 >
                   <span className="text-stone-700">
-                    {item.name}{' '}
-                    × {item.quantity}
+                    {item.name} × {item.quantity}
                   </span>
 
                   <span className="font-medium">
@@ -338,8 +312,6 @@ function CheckoutForm({
 
             </div>
 
-
-            {/* Total */}
             <div className="mt-5 flex justify-between border-t border-stone-200 pt-4 font-bold">
               <span>Total</span>
 
@@ -348,16 +320,12 @@ function CheckoutForm({
               </span>
             </div>
 
-
-            {/* Error */}
             {mutation.isError && (
               <p className="mt-3 text-sm text-red-700">
                 Pesanan gagal dikirim. Coba lagi.
               </p>
             )}
 
-
-            {/* Place Order */}
             <button
               type="submit"
               disabled={mutation.isPending}
