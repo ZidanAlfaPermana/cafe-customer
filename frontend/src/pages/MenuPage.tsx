@@ -44,9 +44,9 @@ export default function MenuPage() {
       </Header>
 
       <main className="mx-auto max-w-5xl px-4 py-6">
-        <h1 className="text-3xl font-bold">What would you like?</h1>
+        <h1 className="text-2xl font-bold md:text-3xl">What would you like?</h1>
 
-        <div className="mt-5 flex gap-3 overflow-x-auto">
+        <div className="mt-4 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((c) => (
             <button
               key={c.name}

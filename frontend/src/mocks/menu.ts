@@ -45,3 +45,28 @@ export const products: Product[] = [
     isAvailable: false, // untuk menguji tampilan produk habis
   },
 ]
+
+export function addProduct(
+  product: Omit<Product, 'id' | 'isAvailable'>,
+) {
+  const newId =
+    products.length > 0
+      ? Math.max(...products.map((p) => p.id)) + 1
+      : 1
+
+  products.push({
+    ...product,
+    id: newId,
+    isAvailable: true,
+  })
+}
+
+export function toggleProductAvailability(productId: number) {
+  const product = products.find(
+    (p) => p.id === productId,
+  )
+
+  if (!product) return
+
+  product.isAvailable = !product.isAvailable
+}

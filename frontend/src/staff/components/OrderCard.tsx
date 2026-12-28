@@ -18,7 +18,7 @@ export default function OrderCard({ order, onChange }: Props) {
   const active = order.status === 'NEW' || order.status === 'READY'
 
   return (
-    <article className="grid gap-4 rounded-2xl bg-white p-4 shadow-sm sm:grid-cols-[180px_1fr]">
+    <article className="grid gap-4 rounded-2xl bg-white p-4 shadow-sm lg:grid-cols-[180px_minmax(0,1fr)]">
       <div className="rounded-xl bg-[#fbf1e9] p-4">
         <h2 className="text-2xl font-bold">#{order.orderNumber}</h2>
         <p className="mt-2">🕘 {time} WIB</p>
@@ -28,23 +28,22 @@ export default function OrderCard({ order, onChange }: Props) {
         </span>
       </div>
 
-      <div>
+      <div className="min-w-0">
         <h3 className="font-bold">Daftar Pesanan</h3>
         {order.items.map((item, i) => (
-          <div key={i} className="mt-3 flex items-center gap-3">
+        <div key={i} className="mt-3 flex items-center gap-3">
             <img
-              src={products.find((p) => p.name === item.productName)?.imageUrl}
-              alt=""
-              className="h-12 w-12 rounded-lg bg-stone-100 object-cover"
+            src={products.find((p) => p.name === item.productName)?.imageUrl}
+            alt=""
+            className="h-12 w-12 shrink-0 rounded-lg bg-stone-100 object-cover"
             />
-            <span className="flex-1">
-              {item.productName}
-              {detail && item.note && <span className="block text-xs text-stone-500">{item.note}</span>}
-            </span>
-            <span>× {item.quantity}</span>
-            <span>{formatRupiah(item.unitPrice * item.quantity)}</span>
-          </div>
-        ))}
+            <div className="min-w-0 flex-1">
+            <p>{item.productName} × {item.quantity}</p>
+            <p className="text-sm text-stone-600">{formatRupiah(item.unitPrice * item.quantity)}</p>
+            {detail && item.note && <p className="text-xs text-stone-500">{item.note}</p>}
+            </div>
+        </div>
+        ))}         
 
         <div className="mt-4 flex justify-between border-t pt-3 font-bold">
           <span>Total</span>

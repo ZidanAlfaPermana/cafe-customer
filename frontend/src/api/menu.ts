@@ -19,3 +19,24 @@ export async function fetchProduct(id: number): Promise<Product> {
   if (!product) throw new Error('Produk tidak ditemukan')
   return product
 }
+
+const MENU_KEY = 'orderly-mock-menu'
+type NewProduct = Omit<(typeof products)[number], 'id' | 'isAvailable'>
+
+function loadAdded(): typeof products {
+  try {
+    return JSON.parse(localStorage.getItem(MENU_KEY) ?? '[]')
+  } catch {
+    return []
+  }
+}
+
+products.push(...loadAdded())
+
+export function addProduct(input: NewProduct) {
+  const id = Math.max(0, ...products.map((p) => p.id)) + 1
+  const product = { ...input, id, isAvailable: true }
+  localStorage.setItem(MENU_KEY, JSON.stringify([...loadAdded(), product]))
+  products.push(product)
+}
+

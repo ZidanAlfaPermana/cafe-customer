@@ -127,7 +127,7 @@ export default function CartPage() {
           {items.map((item) => (
             <div
               key={item.productId}
-              className="flex items-center gap-4 border-b border-stone-200 px-5 py-5 last:border-b-0"
+              className="flex flex-wrap items-center gap-3 border-b border-stone-200 px-4 py-4 last:border-b-0 sm:flex-nowrap"
             >
 
               {/* Product Image */}
@@ -147,7 +147,7 @@ export default function CartPage() {
 
 
               {/* Product Info */}
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[calc(100%-6rem)] flex-1 sm:min-w-0">
 
                 <p className="font-semibold text-stone-900">
                   {item.name}
@@ -167,7 +167,7 @@ export default function CartPage() {
 
 
               {/* Quantity */}
-              <div className="flex shrink-0 items-center gap-3">
+              <div className="ml-auto flex shrink-0 items-center gap-3">
 
                 {/* Minus */}
                 <button
