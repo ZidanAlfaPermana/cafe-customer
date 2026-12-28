@@ -4,7 +4,18 @@ import type { CafeConfig } from '../types/config'
 import type { CreateOrderInput, Order } from '../types/order'
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-const orders: Order[] = [sampleOrder]
+const KEY = 'orderly-mock-orders'
+
+function load(): Order[] {
+  try {
+    const saved = localStorage.getItem(KEY)
+    return saved ? (JSON.parse(saved) as Order[]) : [sampleOrder]
+  } catch {
+    return [sampleOrder]
+  }
+}
+
+const save = (orders: Order[]) => localStorage.setItem(KEY, JSON.stringify(orders))
 
 export async function fetchCafeConfig(): Promise<CafeConfig> {
   await delay(300)
@@ -18,6 +29,7 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
     if (!product || !product.isAvailable) throw new Error('Produk tidak tersedia')
     return { productName: product.name, unitPrice: product.price, quantity: i.quantity, note: i.note }
   })
+  const orders = load()
   const order: Order = {
     ...input,
     items,
@@ -26,13 +38,21 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
     total: items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0),
     createdAt: new Date().toISOString(),
   }
-  orders.push(order)
+  save([...orders, order])
   return order
 }
 
 export async function fetchOrder(orderNumber: string): Promise<Order> {
   await delay(300)
-  const order = orders.find((o) => o.orderNumber === orderNumber)
+  const order = load().find((o) => o.orderNumber === orderNumber)
   if (!order) throw new Error('Pesanan tidak ditemukan')
   return order
+}
+
+export async function fetchOrders(): Promise<Order[]> {
+  return load()
+}
+
+export async function updateOrderStatus(orderNumber: string, status: Order['status']) {
+  save(load().map((o) => (o.orderNumber === orderNumber ? { ...o, status } : o)))
 }
