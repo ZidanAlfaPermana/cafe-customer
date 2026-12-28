@@ -12,3 +12,10 @@ export async function fetchProducts(): Promise<Product[]> {
   await delay(400)
   return products
 }
+
+export async function fetchProduct(id: number): Promise<Product> {
+  await delay(300)
+  const product = products.find((p) => p.id === id)
+  if (!product) throw new Error('Produk tidak ditemukan')
+  return product
+}

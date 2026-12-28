@@ -5,6 +5,7 @@ export type OrderStatus = 'NEW' | 'READY' | 'COMPLETED' | 'CANCELLED'
 export interface CartItem {
   productId: number
   name: string
+  imageUrl?: string
   price: number
   quantity: number
   note?: string
