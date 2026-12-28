@@ -1,5 +1,5 @@
 import { Router } from "express";
-import mentorRoutes from "./mentor.routes";
+import mentorRoutes from "./tables.routes";
 
 const router = Router();
 

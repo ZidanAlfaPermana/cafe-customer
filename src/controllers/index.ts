@@ -1,1 +1,3 @@
-export * as MentorController from './mentor.controller';
+export * as TablesController from './tables.controller';
+export * as UserController from './user.controller';
+export * as AuthController from './auth.controller';

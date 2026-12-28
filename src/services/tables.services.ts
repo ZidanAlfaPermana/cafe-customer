@@ -2,26 +2,26 @@ import { Repository } from "typeorm";
 import {NotFoundError} from "../utils/AppError";
 import {Tables} from "../entities";
 
-export interface MentorBody {
+export interface TablesBody {
     nama: string;
     email: string;
     keahlian?: string | string[];
 }
 
-export class MentorService {
+export class TablesService {
     constructor(private readonly mentorRepo: Repository<Tables>) {}
 
-    getSemuaMentor() {
+    getSemuaTables() {
         return this.mentorRepo.find();
     }
 
-    async getMentorById(id: number) {
+    async getTablesById(id: number) {
         const mentor = await this.mentorRepo.findOneBy({ id });
-        if (!mentor) throw new NotFoundError("Mentor");
+        if (!mentor) throw new NotFoundError("Tables");
         return mentor;
     }
 
-    buatMentor(data: MentorBody) {
+    buatTables(data: TablesBody) {
         /*return this.mentorRepo.save({
             nama: data.nama,
             email: data.email,
@@ -29,8 +29,8 @@ export class MentorService {
         });*/
     }
 
-    async updateMentor(id: number, data: MentorBody) {
-        const mentor = await this.getMentorById(id);
+    async updateTables(id: number, data: TablesBody) {
+        const mentor = await this.getTablesById(id);
 
         return this.mentorRepo.save({
             ...mentor,
@@ -40,9 +40,9 @@ export class MentorService {
         });
     }
 
-    async hapusMentor(id: number) {
+    async hapusTables(id: number) {
         const result = await this.mentorRepo.delete(id);
-        if (!result.affected) throw new NotFoundError(`Mentor dengan id ${id} tidak ditemukan`);
+        if (!result.affected) throw new NotFoundError(`Tables dengan id ${id} tidak ditemukan`);
     }
 
     private keArray(keahlian?: string | string[]) {

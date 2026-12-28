@@ -5,7 +5,6 @@ import type { StringValue } from "ms";
 export interface JwtPayload {
     id: number;
     email: string;
-    role: "peserta" | "mentor";
 }
 
 export function buatToken(payload: JwtPayload): string {

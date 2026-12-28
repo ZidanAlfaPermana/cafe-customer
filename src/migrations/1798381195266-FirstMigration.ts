@@ -4,6 +4,18 @@ export class FirstMigration1798381195266 implements MigrationInterface {
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`
+            CREATE TABLE "user"
+            (
+                "id" SERIAL PRIMARY KEY,
+                "nama" varchar(100) NOT NULL,
+                "email" varchar(100) UNIQUE NOT NULL,
+                "status" varchar DEFAULT 'aktif',
+                "createdAt" TIMESTAMP DEFAULT now(),
+                "updatedAt" TIMESTAMP DEFAULT now()
+            )
+        `);
+
+        await queryRunner.query(`
             CREATE TABLE tables (
                 id UUID PRIMARY KEY,
                 name VARCHAR(30) NOT NULL,
@@ -59,6 +71,7 @@ export class FirstMigration1798381195266 implements MigrationInterface {
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`DROP TABLE "user"`);
         await queryRunner.query(`DROP TABLE "tables"`);
         await queryRunner.query(`DROP TABLE "menus"`);
         await queryRunner.query(`DROP TABLE "orders"`);
