@@ -96,7 +96,6 @@ function CheckoutForm({
   const {
     items,
     subtotal,
-    totalQuantity,
     clear,
   } = useCart()
 
