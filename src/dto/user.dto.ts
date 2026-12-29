@@ -14,7 +14,6 @@ import {
 import {ListQueryDto} from "./common.dto";
 import {Trim} from "./decorators/transform";
 import {Type} from "class-transformer";
-import {User} from "../entities";
 
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

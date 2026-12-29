@@ -20,7 +20,7 @@ export class FirstMigration1798381195266 implements MigrationInterface {
                 id UUID PRIMARY KEY,
                 name VARCHAR(30) NOT NULL,
                 qr_token VARCHAR(64) UNIQUE NOT NULL,
-                is_active BOOLEAN DEFAULT TRUE,
+                is_active BOOLEAN DEFAULT FALSE,
                 updated_at TIMESTAMP DEFAULT NOW()
             );
         `);
@@ -29,7 +29,7 @@ export class FirstMigration1798381195266 implements MigrationInterface {
                id UUID PRIMARY KEY,
                name VARCHAR(100) NOT NULL,
                price INTEGER NOT NULL CHECK (price >= 0),
-               is_available BOOLEAN DEFAULT TRUE,
+               is_available BOOLEAN DEFAULT FALSE,
                created_at TIMESTAMP DEFAULT NOW()
             );
         `);

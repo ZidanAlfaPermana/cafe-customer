@@ -1,7 +1,7 @@
 // src/dto/response/mentor.response.ts
 import { Expose } from "class-transformer";
 
-export class MentorResponseDto {
+export class TablesResponseDto {
     @Expose() id!: number;
     @Expose() nama!: string;
     @Expose() email!: string;
