@@ -1,8 +1,12 @@
 import { Router } from "express";
-import mentorRoutes from "./tables.routes";
+import userRoutes from "./user.routes";
+import authRoutes from "./auth.routes";
+import TablesRoutes from "./tables.routes";
 
 const router = Router();
 
-router.use("/tables", mentorRoutes);
+router.use("/tables", TablesRoutes);
+router.use("/user", userRoutes);
+router.use(authRoutes)
 
 export default router;

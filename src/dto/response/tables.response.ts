@@ -2,7 +2,7 @@
 import { Expose } from "class-transformer";
 
 export class TablesResponseDto {
-    @Expose() id!: number;
+    @Expose() id!: string;
     @Expose() nama!: string;
     @Expose() email!: string;
     @Expose() keahlian!: string[];

@@ -5,7 +5,6 @@ import { ConflictError, UnauthorizedError } from "../utils/AppError";
 
 interface RegisterInput {
     nama: string;
-    sekolah: string;
     email: string;
     password: string;
     konfirmasiPassword: string;

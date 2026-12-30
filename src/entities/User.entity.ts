@@ -4,13 +4,11 @@ import {
     Column,
     CreateDateColumn,
     UpdateDateColumn,
-    OneToMany,
-    ManyToMany, JoinTable
 } from "typeorm";
 
 export type StatusUser = "aktif" | "nonaktif" | "suspended";
 
-@Entity("User")   // nama tabel di database
+@Entity("user")   // nama tabel di database
 export class User {
     @PrimaryGeneratedColumn()
     id!: number;

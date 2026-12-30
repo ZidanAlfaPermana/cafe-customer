@@ -27,9 +27,6 @@ export class UserService {
     async getSemuaUser(lq: ListQuery, filter: UserFilter) {
         const where: FindOptionsWhere<User> = hanyaYangDiisi({
             status: filter.status,
-            fase: filter.fase,
-            sekolah: filter.sekolah,
-            role: filter.role,
         }) as FindOptionsWhere<User>;
 
         const sortBy = SORT_PESERTA.find(k => k === lq.sortBy) ?? "createdAt";
@@ -50,9 +47,9 @@ export class UserService {
     }
 
     async getUserById(id: number) {
-        const peserta = await this.cariById(id);
-        if (!peserta) throw new NotFoundError("User");
-        return peserta;
+        const user = await this.cariById(id);
+        if (!user) throw new NotFoundError("User");
+        return user;
     }
 
     getUserDenganJurnal(id: number) {
@@ -106,15 +103,15 @@ export class UserService {
     }
 
     private async terapkanUpdate(id: number, data: Partial<UserBody>) {
-        const peserta = await this.cariById(id);
-        if (!peserta) return null;
+        const user = await this.cariById(id);
+        if (!user) return null;
 
         const { password, ...field } = data;
 
         await this.pastikanTidakDuplikat(
-            field.nama ?? peserta.nama,
+            field.nama ?? user.nama,
             id,
-            field.email ?? peserta.email,
+            field.email ?? user.email,
         );
 
         const perubahan: DeepPartial<User> = hanyaYangDiisi(field);

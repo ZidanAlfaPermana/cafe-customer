@@ -1,18 +1,16 @@
-import { IsArray, IsOptional, IsString, Matches } from "class-validator";
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MINIMAL_3_KARAKTER = /^\s*\S[\s\S]+\S\s*$/;
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, MinLength } from "class-validator";
 
 export class TablesDto {
-    @IsString({ message: "Nama mentor wajib diisi, minimal 3 karakter" })
-    @Matches(MINIMAL_3_KARAKTER, { message: "Nama mentor wajib diisi, minimal 3 karakter" })
-    nama!: string;
+    @IsString({ message: "Nama meja harus berupa teks" })
+    @IsNotEmpty({ message: "Nama meja wajib diisi" })
+    @MinLength(2, { message: "Nama meja minimal 2 karakter" })
+    name!: string;
 
-    @IsString({ message: "Email wajib diisi dan formatnya harus valid (contoh: mentor@gmail.com)" })
-    @Matches(EMAIL_REGEX, { message: "Email wajib diisi dan formatnya harus valid (contoh: mentor@gmail.com)" })
-    email!: string;
+    @IsString({ message: "QR token harus berupa teks" })
+    @IsNotEmpty({ message: "QR token wajib diisi" })
+    qr_token!: string;
 
     @IsOptional()
-    @IsArray({ message: "Keahlian harus berupa array" })
-    keahlian?: unknown[];
+    @IsBoolean({ message: "is_active harus berupa boolean" })
+    is_active?: boolean;
 }

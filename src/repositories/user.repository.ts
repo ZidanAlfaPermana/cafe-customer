@@ -5,9 +5,6 @@ import {escapeLike, ListQuery} from "../utils/pagination";
 
 export interface UserFilter {
     status?: string;
-    sekolah?: string;
-    fase?: number;
-    role?: string
 }
 
 export class UserRepository {

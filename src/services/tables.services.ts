@@ -1,53 +1,48 @@
 import { Repository } from "typeorm";
-import {NotFoundError} from "../utils/AppError";
-import {Tables} from "../entities";
+import { NotFoundError } from "../utils/AppError";
+import { Tables } from "../entities";
 
 export interface TablesBody {
-    nama: string;
-    email: string;
-    keahlian?: string | string[];
+    name: string;
+    qr_token: string;
+    is_active?: boolean;
 }
 
 export class TablesService {
-    constructor(private readonly mentorRepo: Repository<Tables>) {}
+    constructor(private readonly tablesRepo: Repository<Tables>) {}
 
     getSemuaTables() {
-        return this.mentorRepo.find();
+        return this.tablesRepo.find();
     }
 
-    async getTablesById(id: number) {
-        const mentor = await this.mentorRepo.findOneBy({ id });
-        if (!mentor) throw new NotFoundError("Tables");
-        return mentor;
+    async getTablesById(id: string) {
+        const tables = await this.tablesRepo.findOneBy({ id });
+        if (!tables) throw new NotFoundError("Tables");
+        return tables;
     }
 
     buatTables(data: TablesBody) {
-        /*return this.mentorRepo.save({
-            nama: data.nama,
-            email: data.email,
-            keahlian: this.keArray(data.keahlian) ?? [],
-        });*/
-    }
+        return this.tablesRepo.save({
 
-    async updateTables(id: number, data: TablesBody) {
-        const mentor = await this.getTablesById(id);
-
-        return this.mentorRepo.save({
-            ...mentor,
-            nama: data.nama,
-            email: data.email,
-            keahlian: this.keArray(data.keahlian) /*?? mentor.keahlian,*/
+            name: data.name,
+            qr_token: data.qr_token,
+            is_active: data.is_active ?? false,
         });
     }
 
-    async hapusTables(id: number) {
-        const result = await this.mentorRepo.delete(id);
-        if (!result.affected) throw new NotFoundError(`Tables dengan id ${id} tidak ditemukan`);
+    async updateTables(id: string, data: TablesBody) {
+        const tables = await this.getTablesById(id);
+
+        return this.tablesRepo.save({
+            ...tables,
+            name: data.name,
+            qr_token: data.qr_token,
+            is_active: data.is_active ?? tables.is_active,
+        });
     }
 
-    private keArray(keahlian?: string | string[]) {
-        if (keahlian === undefined) return undefined;
-        if (Array.isArray(keahlian)) return keahlian;
-        return keahlian ? [keahlian] : [];
+    async hapusTables(id: string) {
+        const result = await this.tablesRepo.delete(id);
+        if (!result.affected) throw new NotFoundError(`Tables dengan id ${id} tidak ditemukan`);
     }
 }

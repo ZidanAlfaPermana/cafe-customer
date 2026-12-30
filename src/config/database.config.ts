@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
 import { config } from "./env.config";
-import {Tables} from "../entities";
+import {RefreshToken, Tables, User} from "../entities";
 import path from "path";
 
 export const AppDataSource = new DataSource({
@@ -13,6 +13,6 @@ export const AppDataSource = new DataSource({
     database: config.db.name,
     synchronize: false,
     logging: config.app.env === "development",
-    entities: [Tables],
+    entities: [Tables, User, RefreshToken],
     migrations: [path.join(__dirname, "..", "migrations", "*.{ts,js}")],
 });

@@ -4,7 +4,7 @@ import { asyncHandler } from "../utils/asyncHandler";
 import { response } from "../utils";
 import {AppError} from "../utils";
 import {ambilDto} from "../middlewares/validasi.middleware";
-import {IdParamDto} from "../dto/common.dto";
+import {UuidParamDto} from "../dto/common.dto";
 
 export const getSemuaTables = asyncHandler(async (req: Request, res: Response) => {
     const data = await tablesService.getSemuaTables();
@@ -12,7 +12,7 @@ export const getSemuaTables = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const getTablesById = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = ambilDto<IdParamDto>(req, "params");
+    const { id } = ambilDto<UuidParamDto>(req, "params");
     const tables = await tablesService.getTablesById(id);
 
     if (!tables) {
@@ -28,7 +28,7 @@ export const buatTables = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const updateTables = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = ambilDto<IdParamDto>(req, "params");
+    const { id } = ambilDto<UuidParamDto>(req, "params");
     const tablesUpdated = await tablesService.updateTables(id, req.body);
 
     if (!tablesUpdated) {
@@ -39,7 +39,7 @@ export const updateTables = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const hapusTables = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = ambilDto<IdParamDto>(req, "params");
+    const { id } = ambilDto<UuidParamDto>(req, "params");
     const deleted = await tablesService.hapusTables(id);
 
     response.sukses(res, [], "Data berhasil dihapus", 204);

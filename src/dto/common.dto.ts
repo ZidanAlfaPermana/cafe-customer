@@ -1,6 +1,6 @@
 // src/dto/common.dto.ts
 import { Type } from "class-transformer";
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
+import {IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min} from "class-validator";
 import { KeHurufBesar, Trim } from "./decorators/transform";
 
 export class IdParamDto {
@@ -10,7 +10,13 @@ export class IdParamDto {
     id!: number;
 }
 
-// src/dto/common.dto.ts — lanjutan
+export class UuidParamDto {
+    @Type(() => String)
+    @IsUUID("all", { message: "id harus berupa uuid" })
+    @Length(1, 100, { message: "id minimal 1 dan max 100 kata" })
+    id!: string;
+}
+
 export class ListQueryDto {
     @IsOptional()
     @Type(() => Number)

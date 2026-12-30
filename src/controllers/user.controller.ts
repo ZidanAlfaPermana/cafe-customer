@@ -21,8 +21,7 @@ export const getSemuaUser = asyncHandler(async (req, res) => {
     const query = ambilDto<ListUserQueryDto>(req, "query");
 
     const { data, total } = await userService.getSemuaUser(query, {
-        sekolah: query.sekolah,
-        fase: query.fase,
+        status: query.status,
     });
 
     suksesDenganMeta(res, serialisasi(UserResponseDto, data), buatMeta(query.page, query.limit, total));
