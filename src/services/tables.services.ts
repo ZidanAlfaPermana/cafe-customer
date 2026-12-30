@@ -1,7 +1,9 @@
-import {FindOptionsOrder, FindOptionsWhere, Repository} from "typeorm";
+import { FindOptionsOrder, FindOptionsWhere, ILike, Repository } from "typeorm";
+import { Tables } from "../entities";
+import { SORT_TABLES } from "../dto/tables.dto";
 import { NotFoundError } from "../utils/AppError";
-import {Tables, User} from "../entities";
-import {hanyaYangDiisi, SORT_USER} from "./user.service";
+import { escapeLike, ListQuery } from "../utils/pagination";
+import { hanyaYangDiisi } from "./user.service";
 
 export interface TablesBody {
     name: string;
@@ -12,18 +14,21 @@ export interface TablesBody {
 export class TablesService {
     constructor(private readonly tablesRepo: Repository<Tables>) {}
 
-    getSemuaTables() {
-        const where: FindOptionsWhere<Tables> = hanyaYangDiisi({
-            status: filter.status,
-        }) as FindOptionsWhere<User>;
+    async getSemuaTables(lq: ListQuery, filter: { isActive?: boolean } = {}) {
+        const dasar: FindOptionsWhere<Tables> = hanyaYangDiisi({
+            is_active: filter.isActive,
+        }) as FindOptionsWhere<Tables>;
+        const where = lq.q
+            ? { ...dasar, name: ILike(`%${escapeLike(lq.q)}%`) }
+            : dasar;
 
-        const sortBy = SORT_USER.find(k => k === lq.sortBy) ?? "createdAt";
-        const order = { [sortBy]: lq.order ?? "ASC" } as FindOptionsOrder<User>;
+        const sortBy = SORT_TABLES.find(k => k === lq.sortBy) ?? "updated_at";
+        const order = { [sortBy]: lq.order, id: "ASC" } as FindOptionsOrder<Tables>;
 
-        const [data, total] = await this.repo.findAndCount({
+        const [data, total] = await this.tablesRepo.findAndCount({
             where,
             order,
-            skip: (lq.page - 1) * lq.limit, /*skip: lq.page * lq.limit,*/
+            skip: (lq.page - 1) * lq.limit,
             take: lq.limit,
         });
 
@@ -57,6 +62,6 @@ export class TablesService {
 
     async hapusTables(id: string) {
         const result = await this.tablesRepo.delete(id);
-        if (!result.affected) throw new NotFoundError(`Tables dengan id ${id} tidak ditemukan`);
+        if (!result.affected) throw new NotFoundError(`Tables dengan id ${id}`);
     }
 }

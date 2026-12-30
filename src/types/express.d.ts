@@ -1,4 +1,3 @@
-// src/types/express.d.ts — tambahkan properti validated
 declare global {
     namespace Express {
         interface Request {

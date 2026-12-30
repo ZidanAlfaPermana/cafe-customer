@@ -1,11 +1,9 @@
-// src/routes/health.routes.ts
 import { Router } from "express";
 import { AppDataSource } from "../config/database.config";
 import {AuthMiddleware} from "../middlewares";
 
 const router = Router();
 
-// Liveness — "apakah proses hidup?" (tidak menyentuh database)
 /**
  * @openapi
  * /health:
@@ -64,7 +62,6 @@ router.get("/health", (_req, res) => {
     res.json({ status: "ok", uptime: process.uptime() });
 });
 
-// Readiness — "apakah siap melayani request?" (cek dependensi)
 router.get("/health/ready", async (_req, res) => {
     try {
         await AppDataSource.query("SELECT 1");

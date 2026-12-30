@@ -1,4 +1,3 @@
-// src/dto/decorators/transform.ts
 import { Transform } from "class-transformer";
 
 export const Trim = () =>
@@ -14,5 +13,5 @@ export const KeBoolean = () =>
     Transform(({ value }) => {
         if (value === "true" || value === true) return true;
         if (value === "false" || value === false) return false;
-        return value;   // biarkan apa adanya, nanti ditolak oleh @IsBoolean
+        return value;
     });

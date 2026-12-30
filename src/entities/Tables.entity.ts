@@ -9,10 +9,10 @@ export class Tables {
     @PrimaryColumn({ type: "uuid", primaryKeyConstraintName: "tables_pkey" })
     id!: string;
 
-    @Column({ type: "varchar", length: 100 })
+    @Column({ type: "varchar", length: 30 })
     name!: string;
 
-    @Column({ type: "varchar", length: 100 })
+    @Column({ type: "varchar", length: 64 })
     qr_token!: string;
 
     @Column({ type: "boolean", default: false, nullable: true })

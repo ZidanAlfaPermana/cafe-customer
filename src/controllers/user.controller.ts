@@ -5,7 +5,7 @@ import {buatMeta} from "../utils/pagination";
 import {suksesDenganMeta} from "../utils/response";
 import {ambilDto} from "../middlewares/validasi.middleware";
 import {IdParamDto} from "../dto/common.dto";
-import {ListUserQueryDto} from "../dto/user.dto";
+import {ListUserQueryDto, UpdateProfilDto} from "../dto/user.dto";
 import {UserResponseDto} from "../dto/response/user.response";
 import {serialisasi} from "../utils/serialisasi";
 import {userService} from "../services";
@@ -69,18 +69,8 @@ export const updateUser = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateProfileSaya = asyncHandler(async (req: Request, res: Response) => {
     const id = Number(req.user!.id);
-
-    if (!authUtils.isUserSame(req.user!.id, id)) {
-        throw new AppError.ForbiddenError("Anda tidak memiliki akses untuk mengubah data ini");
-    }
-
-    const userUpdated = await userService.updateUserBeberapa(id, req.body as UserBody);
-
-    if (!userUpdated) {
-        throw new AppError.NotFoundError(`User dengan id ${id} tidak ditemukan`);
-    }
-
-    response.diubah(res, serialisasi(UserResponseDto, userUpdated), `User dengan id ${id} berhasil di edit`);
+    const user = await userService.ubahProfil(id, ambilDto<UpdateProfilDto>(req));
+    response.diubah(res, serialisasi(UserResponseDto, user), `User dengan id ${id} berhasil di edit`);
 });
 
 export const hapusUser = asyncHandler(async (req: Request, res: Response) => {
@@ -100,9 +90,12 @@ export const getProfilSaya = asyncHandler(async (req, res) => {
 });
 
 export const updateProfileUser = asyncHandler(async (req, res) => {
+    const { id } = ambilDto<IdParamDto>(req, "params");
 
-    const userId = req.params!.id;
+    if (!authUtils.isUserSame(req.user!.id, id)) {
+        throw new AppError.ForbiddenError("Anda tidak memiliki akses untuk mengubah data ini");
+    }
 
-    const user = await userService.ubahProfil(Number(userId), req.body as UserBody);
+    const user = await userService.ubahProfil(id, ambilDto<UpdateProfilDto>(req));
     response.sukses(res, serialisasi(UserResponseDto, user));
 });

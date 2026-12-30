@@ -1,8 +1,8 @@
-import { DeepPartial, FindOptionsOrder, FindOptionsWhere, Repository } from "typeorm";
+import { DeepPartial, FindOptionsOrder, FindOptionsWhere, ILike, Repository } from "typeorm";
 import { User } from "../entities";
 import { UserFilter } from "../repositories/user.repository";
 import { hashPassword } from "../utils/password";
-import { ListQuery } from "../utils/pagination";
+import { escapeLike, ListQuery } from "../utils/pagination";
 import { ConflictError, NotFoundError, ValidationError } from "../utils/AppError";
 import { UpdateProfilDto } from "../dto/user.dto";
 
@@ -13,7 +13,7 @@ export interface UserBody {
     status: "aktif" | "nonaktif" | "suspended";
 }
 
-export const SORT_USER = ["nama", "fase", "createdAt"] as const;
+export const SORT_USER = ["nama", "status", "createdAt"] as const;
 
 export function hanyaYangDiisi<T extends object>(data: T): Partial<T> {
     return Object.fromEntries(
@@ -25,9 +25,9 @@ export class UserService {
     constructor(private readonly repo: Repository<User>) {}
 
     async getSemuaUser(lq: ListQuery, filter: UserFilter) {
-        const where: FindOptionsWhere<User> = hanyaYangDiisi({
-            status: filter.status,
-        }) as FindOptionsWhere<User>;
+        const dasar = hanyaYangDiisi({ status: filter.status }) as FindOptionsWhere<User>;
+        const cari = lq.q ? ILike(`%${escapeLike(lq.q)}%`) : undefined;
+        const where = cari ? [{ ...dasar, nama: cari }, { ...dasar, email: cari }] : dasar;
 
         const sortBy = SORT_USER.find(k => k === lq.sortBy) ?? "createdAt";
         const order = { [sortBy]: lq.order ?? "ASC" } as FindOptionsOrder<User>;
@@ -70,6 +70,7 @@ export class UserService {
         return this.repo.save({
             nama: data.nama,
             email: data.email,
+            status: data.status,
             password: await hashPassword(data.password),
         });
     }
@@ -88,11 +89,15 @@ export class UserService {
     }
 
     async ubahProfil(id: number, data: UpdateProfilDto) {
-        await this.getUserById(id);
+        const user = await this.getUserById(id);
 
         const perubahan = hanyaYangDiisi(data);
         if (Object.keys(perubahan).length === 0) {
             throw new ValidationError([{ field: "body", pesan: "Minimal satu field harus diisi" }]);
+        }
+
+        if (data.nama !== undefined && data.nama !== user.nama && await this.repo.findOneBy({ nama: data.nama })) {
+            throw this.errorNamaDuplikat(data.nama);
         }
 
         return this.simpanPerubahan(id, perubahan);
@@ -112,6 +117,7 @@ export class UserService {
             field.nama ?? user.nama,
             id,
             field.email ?? user.email,
+            field.nama !== undefined && field.nama !== user.nama,
         );
 
         const perubahan: DeepPartial<User> = hanyaYangDiisi(field);
@@ -125,8 +131,11 @@ export class UserService {
         return this.cariById(id);
     }
 
-    private async pastikanTidakDuplikat(nama: string, kecualiId: number, email: string) {
+    private async pastikanTidakDuplikat(nama: string, kecualiId: number, email: string, namaBerubah: boolean) {
         const duplikat = await this.repo.findOneBy({ nama });
+        if (namaBerubah && duplikat && duplikat.id !== kecualiId) {
+            throw this.errorNamaDuplikat(nama);
+        }
         const emailduplikat = await this.repo.findOneBy({ email });
         if (emailduplikat && emailduplikat.id !== kecualiId) {
             throw this.errorEmailDuplikat(email);

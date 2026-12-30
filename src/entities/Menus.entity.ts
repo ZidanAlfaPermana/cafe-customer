@@ -23,7 +23,6 @@ export class Menus {
     @CreateDateColumn({ name: "created_at", type: "timestamp", nullable: true })
     createdAt!: Date;
 
-    // dari migration AddedCategories
     @Index("idx_menus_category_id")
     @Column({ name: "category_id", type: "uuid", nullable: true })
     categoryId!: string | null;

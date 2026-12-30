@@ -107,7 +107,6 @@ const router = Router();
  *         description: Logout berhasil dan cookie refreshToken dihapus
  */
 
-// src/routes/auth.routes.ts
 /*router.post("/register", validasi(RegisterDto), AuthController.register);*/
 router.post("/login", loginLimiter, validasi(LoginDto), AuthController.login);
 router.post("/refresh", AuthController.refresh);

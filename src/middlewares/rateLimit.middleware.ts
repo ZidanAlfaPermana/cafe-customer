@@ -1,4 +1,3 @@
-// src/middlewares/rateLimit.middleware.ts
 import rateLimit from "express-rate-limit";
 import { AppError } from "../utils/AppError";
 import { ErrorCode } from "../utils/errorCodes";

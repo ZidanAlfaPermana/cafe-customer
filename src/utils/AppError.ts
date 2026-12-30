@@ -1,4 +1,3 @@
-// src/utils/AppError.ts
 import { ErrorCode } from "./errorCodes";
 
 export interface FieldError {

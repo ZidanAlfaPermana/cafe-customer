@@ -1,4 +1,3 @@
-// src/dto/auth.dto.ts
 import {
     IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength,
 } from "class-validator";
@@ -34,14 +33,8 @@ export class LoginDto {
     @IsEmail({}, { message: "Format email tidak valid" })
     email!: string;
 
-    // Login TIDAK memakai aturan kekuatan password: akun lama tidak boleh terkunci,
-    // dan kita tidak ingin membocorkan aturan password ke penyerang.
     @IsString({ message: "Password harus berupa teks" })
     @IsNotEmpty({ message: "Password wajib diisi" })
     password!: string;
 }
 
-/*
-export class RefreshTokenDto {
-    @IsNotEmpty({ message: "Token Refresh harus diisi"})
-}*/

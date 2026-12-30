@@ -6,15 +6,17 @@ import {AppError} from "../utils";
 import {ambilDto} from "../middlewares/validasi.middleware";
 import {UuidParamDto} from "../dto/common.dto";
 import {serialisasi} from "../utils/serialisasi";
-import {UserResponseDto} from "../dto/response/user.response";
+import {TablesResponseDto} from "../dto/response/tables.response";
 import {buatMeta} from "../utils/pagination";
 import {ListTablesQueryDto} from "../dto/tables.dto";
 
 export const getSemuaTables = asyncHandler(async (req, res) => {
     const query = ambilDto<ListTablesQueryDto>(req, "query");
 
-    const { data, total } = await tablesService.getSemuaTables();
-    response.suksesDenganMeta(res, serialisasi(UserResponseDto, data), buatMeta(query.page, query.limit, total));
+    const { data, total } = await tablesService.getSemuaTables(query, {
+        isActive: query.isActive === undefined ? undefined : query.isActive === "true",
+    });
+    response.suksesDenganMeta(res, serialisasi(TablesResponseDto, data), buatMeta(query.page, query.limit, total));
 });
 
 export const getTablesById = asyncHandler(async (req: Request, res: Response) => {
@@ -25,7 +27,7 @@ export const getTablesById = asyncHandler(async (req: Request, res: Response) =>
         throw new AppError.NotFoundError(`Tables dengan id ${id} tidak ditemukan`);
     }
 
-    response.sukses(res, tables);
+    response.sukses(res, serialisasi(TablesResponseDto, tables));
 });
 
 export const buatTables = asyncHandler(async (req: Request, res: Response) => {

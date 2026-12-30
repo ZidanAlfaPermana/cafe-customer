@@ -1,7 +1,5 @@
-// src/dto/decorators/sama.ts
 import { registerDecorator, ValidationArguments, ValidationOptions } from "class-validator";
 
-// Dipakai: @Sama("password") pada konfirmasiPassword
 export function Sama(propertiLain: string, options?: ValidationOptions) {
     return (object: object, propertyName: string): void => {
         registerDecorator({

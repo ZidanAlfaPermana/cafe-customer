@@ -1,12 +1,12 @@
 import { Router } from "express";
 import { TablesController } from "../controllers";
 import { ValidationMiddleware, AuthMiddleware } from "../middlewares";
-import {TablesDto} from "../dto/tables.dto";
+import {ListTablesQueryDto, TablesDto} from "../dto/tables.dto";
 import {UuidParamDto} from "../dto/common.dto";
 
 const router = Router();
 
-router.get("/", TablesController.getSemuaTables);
+router.get("/", ValidationMiddleware.validasi(ListTablesQueryDto, "query"), TablesController.getSemuaTables);
 router.get("/:id", ValidationMiddleware.validasi(UuidParamDto, "params"), TablesController.getTablesById);
 router.post("/", AuthMiddleware.authGuard, ValidationMiddleware.validasi(TablesDto), TablesController.buatTables);
 router.put("/:id", AuthMiddleware.authGuard, ValidationMiddleware.validasi(UuidParamDto, "params"), ValidationMiddleware.validasi(TablesDto), TablesController.updateTables);

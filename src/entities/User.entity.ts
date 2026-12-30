@@ -8,7 +8,7 @@ import {
 
 export type StatusUser = "aktif" | "nonaktif" | "suspended";
 
-@Entity("user")   // nama tabel di database
+@Entity("user")
 export class User {
     @PrimaryGeneratedColumn()
     id!: number;
@@ -25,9 +25,9 @@ export class User {
     @Column({ type: "varchar", select: false })
     password!: string;
 
-    @CreateDateColumn()
+    @CreateDateColumn({ name: "created_at" })
     createdAt!: Date;
 
-    @UpdateDateColumn()
+    @UpdateDateColumn({ name: "updated_at" })
     updatedAt!: Date;
 }

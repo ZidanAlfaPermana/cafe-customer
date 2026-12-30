@@ -8,7 +8,7 @@ import { OrderItems } from "./OrderItems.entity";
 
 export type PaymentMethod = "CASH" | "QRIS";
 export type OrderStatus =
-    | "WAITING_CASH_PAYMENT" | "PAID" | "PREPARING" | "COMPLETED" | "EXPIRED";
+    | "WAITING_CASH_PAYMENT" | "WAITING_QRIS_PAYMENT" | "PAID" | "PREPARING" | "COMPLETED" | "EXPIRED";
 
 @Entity("orders")
 @Unique("orders_idempotency_key_key", ["idempotencyKey"])

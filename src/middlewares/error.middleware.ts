@@ -1,4 +1,3 @@
-// src/middlewares/error.middleware.ts
 import { Request, Response, NextFunction } from "express";
 import { QueryFailedError } from "typeorm";
 import { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
@@ -7,10 +6,9 @@ import { ErrorCode } from "../utils/errorCodes";
 import { logger } from "../utils/logger";
 import { isProd } from "../config/env.config";
 
-// Kode error PostgreSQL — daftar lengkap ada di dokumentasi resmi
-const PG_UNIQUE_VIOLATION = "23505";       // nilai duplikat di kolom unique
-const PG_FOREIGN_KEY_VIOLATION = "23503";  // relasi tidak valid / masih dipakai
-const PG_INVALID_TEXT = "22P02";           // format nilai salah (mis. enum/angka)
+const PG_UNIQUE_VIOLATION = "23505";
+const PG_FOREIGN_KEY_VIOLATION = "23503";
+const PG_INVALID_TEXT = "22P02";
 
 function terjemahkanError(err: unknown): AppError {
     if (err instanceof AppError) return err;
@@ -29,7 +27,6 @@ function terjemahkanError(err: unknown): AppError {
         }
     }
 
-    // TokenExpiredError turunan dari JsonWebTokenError → periksa yang spesifik dulu
     if (err instanceof TokenExpiredError) {
         return new AppError("Token sudah kedaluwarsa", 401, ErrorCode.TOKEN_EXPIRED);
     }
@@ -37,7 +34,6 @@ function terjemahkanError(err: unknown): AppError {
         return new AppError("Token tidak valid", 401, ErrorCode.INVALID_TOKEN);
     }
 
-    // express.json() melempar error bertipe ini saat body JSON rusak
     if (
         typeof err === "object" &&
         err !== null &&
@@ -54,7 +50,6 @@ function terjemahkanError(err: unknown): AppError {
         return new AppError("Ukuran request terlalu besar", 413, ErrorCode.PAYLOAD_TOO_LARGE);
     }
 
-    // Tidak dikenali → anggap bug server. Jangan bocorkan isinya ke client.
     return new AppError("Terjadi kesalahan di server", 500, ErrorCode.INTERNAL_ERROR);
 }
 
@@ -64,7 +59,6 @@ export function errorHandler(
     res: Response,
     next: NextFunction
 ): void {
-    // Jika response sudah mulai terkirim, serahkan ke handler bawaan Express
     if (res.headersSent) {
         next(err);
         return;
@@ -81,7 +75,6 @@ export function errorHandler(
         userId: req.user?.id,
     };
 
-    // 5xx = salah kita (error), 4xx = salah client (warn)
     if (appErr.statusCode >= 500) {
         logger.error(appErr.message, {
             ...info,
@@ -97,7 +90,6 @@ export function errorHandler(
             kode: appErr.kode,
             pesan: appErr.message,
             ...(appErr.detail !== undefined && { detail: appErr.detail }),
-            // Detail teknis HANYA di development
             ...(!isProd &&
                 err instanceof Error && { debug: { asli: err.message, stack: err.stack } }),
         },

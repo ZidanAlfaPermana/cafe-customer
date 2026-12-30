@@ -1,4 +1,3 @@
-// src/middlewares/validasi.middleware.ts
 import { Request, RequestHandler } from "express";
 import { ClassConstructor, plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
@@ -22,7 +21,6 @@ export function validasi<T extends object>(
     };
 }
 
-// Helper untuk membaca data tervalidasi di controller
 export function ambilDto<T>(req: Request, sumber: Sumber = "body"): T {
     return req.validated?.[sumber] as T;
 }

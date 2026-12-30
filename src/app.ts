@@ -1,4 +1,3 @@
-// src/app.ts — urutan middleware sekarang
 import helmet from "helmet";
 import cors from "cors";
 import { requestId } from "./middlewares/requestId.middleware";
@@ -17,17 +16,17 @@ if (isProd) {
     app.set("trust proxy", 1);
 }
 
-app.use(requestId);                                  // 1. beri ID dulu, supaya semua log punya ID
+app.use(requestId);
 
-app.use(helmet());                                   // 2. security header standar
+app.use(helmet());
 app.use(cors({
-    origin: config.cors.origins,                       //    daftar origin yang diizinkan
+    origin: config.cors.origins,
     credentials: true,
 }));
-app.use(express.json({ limit: "1mb" }));             // 3. batasi ukuran body
+app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
-app.use(requestLogger);                              // 4. log request
+app.use(requestLogger);
 app.use("/api/v1", healthRoutes);
-app.use("/api/v1", routes);                             // 5. route aplikasi
-app.use(notFoundHandler);                            // 6. 404
-app.use(errorHandler);                               // 7. error handler PALING AKHIR
+app.use("/api/v1", routes);
+app.use(notFoundHandler);
+app.use(errorHandler);

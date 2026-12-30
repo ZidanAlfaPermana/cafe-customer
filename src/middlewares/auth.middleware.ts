@@ -19,7 +19,7 @@ export function authGuard(req: Request, res: Response, next: NextFunction): void
 
     const token = authHeader.split(" ")[1];
 
-    const payload = verifikasiToken(token);   // melempar error jika tidak valid
+    const payload = verifikasiToken(token);
     req.user = payload;
     next();
 }

@@ -1,10 +1,9 @@
-// src/dto/common.dto.ts
 import { Type } from "class-transformer";
 import {IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min} from "class-validator";
 import { KeHurufBesar, Trim } from "./decorators/transform";
 
 export class IdParamDto {
-    @Type(() => Number)   // "5" menjadi 5, "abc" menjadi NaN lalu ditolak @IsInt
+    @Type(() => Number)
     @IsInt({ message: "id harus berupa bilangan bulat" })
     @Min(1, { message: "id minimal 1" })
     id!: number;

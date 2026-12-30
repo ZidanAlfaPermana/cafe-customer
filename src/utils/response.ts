@@ -35,7 +35,6 @@ export function gagal<T>(res: Response, pesan: string = "Data gagal diproses", e
     res.status(code).json({ sukses: false, pesan, errors });
 }
 
-// src/utils/response.ts — tambahkan
 export function suksesDenganMeta<T>(
     res: Response,
     data: T[],

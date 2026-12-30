@@ -1,4 +1,3 @@
-// src/utils/pagination.ts
 
 export interface ListQuery {
     page: number;
@@ -22,7 +21,6 @@ export function buatMeta(page: number, limit: number, total: number): Pagination
     return { page, limit, total, totalPages, hasNext: page < totalPages, hasPrev: page > 1 };
 }
 
-// % dan _ adalah wildcard di LIKE. Tanpa escape, q="%" akan cocok dengan SEMUA data.
 export function escapeLike(teks: string): string {
     return teks.replace(/[\\%_]/g, "\\$&");
 }

@@ -1,3 +1,8 @@
 export { Tables } from "./Tables.entity"
 export { User } from "./User.entity"
 export { RefreshToken } from "./RefreshToken.entity"
+export { Categories } from "./Categories.entity"
+export { Menus } from "./Menus.entity"
+export { Orders } from "./Orders.entity"
+export type { OrderStatus, PaymentMethod } from "./Orders.entity"
+export { OrderItems } from "./OrderItems.entity"
