@@ -42,7 +42,7 @@ export class FirstMigration1798381195266 implements MigrationInterface {
                 idempotency_key UUID UNIQUE NOT NULL,   -- cegah double order
 
                 payment_method VARCHAR(20) NOT NULL,    -- 'CASH' | 'QRIS'
-                status VARCHAR(30) NOT NULL,            -- 'WAITING_CASH_PAYMENT' | 'PAID' | 'PREPARING' | 'COMPLETED' | 'EXPIRED'
+                status VARCHAR(30) NOT NULL,            -- 'WAITING_PAYMENT' | 'PAID' | 'PREPARING' | 'COMPLETED' | 'EXPIRED' | 'CANCELED'
                 total_amount INTEGER NOT NULL CHECK (total_amount >= 0),
 
                 expires_at TIMESTAMP,

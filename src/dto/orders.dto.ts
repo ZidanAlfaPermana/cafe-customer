@@ -12,7 +12,7 @@ export class ListOrdersQueryDto extends ListQueryDto {
     sortBy: (typeof SORT_ORDERS)[number] = "createdAt";
 
     @IsOptional()
-    @IsIn(["WAITING_CASH_PAYMENT", "WAITING_QRIS_PAYMENT", "PAID", "PREPARING", "COMPLETED", "EXPIRED"])
+    @IsIn(["WAITING_PAYMENT", "PAID", "PREPARING", "COMPLETED", "EXPIRED", "CANCELED"])
     status?: OrderStatus;
 
     @IsOptional()

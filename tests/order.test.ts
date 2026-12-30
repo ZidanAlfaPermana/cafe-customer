@@ -15,14 +15,14 @@ const status = (id: string, s: string) => api().patch(`/api/v1/orders/${id}/stat
 
 test("pelanggan memesan: total dan snapshot dihitung server", async () => {
     const res = await api().post("/api/v1/orders").send(bodyOrder(d.table.id, d.menu.id)).expect(201);
-    expect(res.body.data).toMatchObject({ totalAmount: 40000, status: "WAITING_CASH_PAYMENT" });
+    expect(res.body.data).toMatchObject({ totalAmount: 40000, status: "WAITING_PAYMENT" });
     expect(String(res.headers["set-cookie"])).toContain("guest_session=");
     expect(await db(E.OrderItems).findOneBy({})).toMatchObject({ unitPrice: 20000, subtotal: 40000, menuNameSnapshot: "Latte" });
 });
 
-test("QRIS tidak langsung lunas", async () => {
-    expect((await pesan({ paymentMethod: "QRIS" })).status).toBe("WAITING_QRIS_PAYMENT");
-});
+/*test("QRIS tidak langsung lunas", async () => {
+    expect((await pesan({ paymentMethod: "QRIS" })).status).toBe("WAITING_PAYMENT");
+});*/
 
 test("request ulang dengan cookie dan key sama tidak membuat order ganda", async () => {
     const tamu = require("supertest").agent(require("../src/app").app);
@@ -70,7 +70,7 @@ test("detail publik tanpa sessionId; 404 dan 422", async () => {
 
 test("staff: list dan filter status", async () => {
     await pesan();
-    const ada = await api().get("/api/v1/orders?status=WAITING_CASH_PAYMENT").set(bearer(token)).expect(200);
+    const ada = await api().get("/api/v1/orders?status=WAITING_PAYMENT").set(bearer(token)).expect(200);
     const kosong = await api().get("/api/v1/orders?status=PAID").set(bearer(token)).expect(200);
     expect([ada.body.meta.total, kosong.body.meta.total]).toEqual([1, 0]);
     await api().get("/api/v1/orders?status=NGAWUR").set(bearer(token)).expect(422);

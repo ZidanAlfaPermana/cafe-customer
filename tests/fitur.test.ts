@@ -78,7 +78,7 @@ describe("order", () => {
         await lewatkan(lunas);
         expect(await ordersService.batalkanOrderKedaluwarsa()).toBe(1);
         const status = async (id: string) => (await db(E.Orders).findOneByOrFail({ id })).status;
-        expect([await status(basi), await status(segar), await status(lunas)]).toEqual(["EXPIRED", "WAITING_CASH_PAYMENT", "PAID"]);
+        expect([await status(basi), await status(segar), await status(lunas)]).toEqual(["EXPIRED", "WAITING_PAYMENT", "PAID"]);
     });
 
     test("tanpa menunggu job, detail sudah EXPIRED dan tidak bisa dibayar", async () => {

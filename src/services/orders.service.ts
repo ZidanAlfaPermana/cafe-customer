@@ -34,7 +34,7 @@ export class OrdersService {
     ) {}
     async batalkanOrderKedaluwarsa() {
         const hasil = await this.ordersRepo.update(
-            { status: In(["WAITING_CASH_PAYMENT", "WAITING_QRIS_PAYMENT"]), expiresAt: LessThan(new Date()) },
+            { status: "WAITING_PAYMENT", expiresAt: LessThan(new Date()) },
             { status: "EXPIRED" },
         );
         return hasil.affected ?? 0;
