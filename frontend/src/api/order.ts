@@ -23,6 +23,7 @@ export async function fetchCafeConfig(): Promise<CafeConfig> {
 }
 
 export async function createOrder(input: CreateOrderInput): Promise<Order> {
+  if (!navigator.onLine) throw new Error('Tidak ada koneksi internet. Pesanan belum terkirim.')
   await delay(500)
   const items = input.items.map((i) => {
     const product = products.find((p) => p.id === i.productId)

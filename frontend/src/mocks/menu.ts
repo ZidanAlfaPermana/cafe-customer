@@ -46,21 +46,6 @@ export const products: Product[] = [
   },
 ]
 
-export function addProduct(
-  product: Omit<Product, 'id' | 'isAvailable'>,
-) {
-  const newId =
-    products.length > 0
-      ? Math.max(...products.map((p) => p.id)) + 1
-      : 1
-
-  products.push({
-    ...product,
-    id: newId,
-    isAvailable: true,
-  })
-}
-
 export function toggleProductAvailability(productId: number) {
   const product = products.find(
     (p) => p.id === productId,
@@ -70,3 +55,43 @@ export function toggleProductAvailability(productId: number) {
 
   product.isAvailable = !product.isAvailable
 }
+
+const DB_KEY = 'orderly-mock-menu-v2'
+type ProductInput = Omit<(typeof products)[number], 'id' | 'isAvailable'>
+
+export function syncProducts() {
+  try {
+    const saved = localStorage.getItem(DB_KEY)
+    if (saved) products.splice(0, products.length, ...JSON.parse(saved))
+  } catch {
+    // data rusak: pakai data awal
+  }
+}
+
+const persist = () => localStorage.setItem(DB_KEY, JSON.stringify(products))
+
+export function addProduct(input: ProductInput) {
+  const id = Math.max(0, ...products.map((p) => p.id)) + 1
+  products.push({ ...input, id, isAvailable: true })
+  persist()
+}
+
+export function updateProduct(id: number, input: ProductInput) {
+  const i = products.findIndex((p) => p.id === id)
+  if (i >= 0) products[i] = { ...products[i], ...input }
+  persist()
+}
+
+export function deleteProduct(id: number) {
+  const i = products.findIndex((p) => p.id === id)
+  if (i >= 0) products.splice(i, 1)
+  persist()
+}
+
+export function setAvailability(id: number, available: boolean) {
+  const i = products.findIndex((p) => p.id === id)
+  if (i >= 0) products[i] = { ...products[i], isAvailable: available }
+  persist()
+}
+
+syncProducts()

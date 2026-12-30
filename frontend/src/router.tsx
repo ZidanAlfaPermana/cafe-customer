@@ -10,7 +10,9 @@ import LoginPage from './staff/pages/LoginPage'
 import OrdersPage from './staff/pages/OrdersPage'
 import WelcomePage from './pages/WelcomePage'
 import MenuManagePage from './staff/pages/MenuManagePage'
-
+import TablesPage from './staff/pages/TablesPage'
+import MenuFormPage from './staff/pages/MenuFormPage'
+import CheckOrderPage from './pages/MyOrdersPage'
 
 export const router = createBrowserRouter([
  { path: '/', element: <Navigate to="/m/12" replace /> },
@@ -19,16 +21,21 @@ export const router = createBrowserRouter([
   { path: '/menu/:id', element: <ProductDetailPage /> },
   { path: '/keranjang', element: <CartPage /> },
   { path: '/checkout', element: <CheckoutPage /> },
+    { path: '/cek-pesanan', element: <CheckOrderPage /> },
+  // di children /petugas
   { path: '/pesanan/:nomor/berhasil', element: <OrderPlacedPage /> },
   { path: '/pesanan/:nomor', element: <OrderStatusPage /> },
   { path: '/petugas/login', element: <LoginPage /> },
-  {
-    path: '/petugas',
-    element: <StaffLayout />,
-    children: [
-      { index: true, element: <OrdersPage /> },
-      { path: 'riwayat', element: <OrdersPage history /> },
-    ],
-  },
-  { path: '/petugas/menu', element: <MenuManagePage /> },
+{
+  path: '/petugas',
+  element: <StaffLayout />,
+  children: [
+    { index: true, element: <OrdersPage /> },
+    { path: 'riwayat', element: <OrdersPage history /> },
+    { path: 'menu', element: <MenuManagePage /> },
+    { path: 'menu/tambah', element: <MenuFormPage /> },
+    { path: 'menu/:id/edit', element: <MenuFormPage /> },
+    { path: 'meja', element: <TablesPage /> },
+  ],
+},
 ])

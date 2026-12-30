@@ -6,7 +6,9 @@ import { CartProvider } from './cart/CartProvider'
 import './index.css'
 import { router } from './router'
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { networkMode: 'always' }, mutations: { networkMode: 'always' } },
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

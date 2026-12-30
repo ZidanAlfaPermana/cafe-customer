@@ -1,116 +1,47 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../cart/useCart'
 import { formatRupiah } from '../lib/format'
+import Header from '../components/Header'
 
 export default function CartPage() {
   const { items, subtotal, setQuantity, removeItem } = useCart()
   const navigate = useNavigate()
 
   if (items.length === 0) {
-    return (
-      <div className="min-h-screen bg-[#f8f3eb] text-stone-900">
-        {/* Header */}
-        <header className="border-b border-stone-200 bg-[#fbf8f2]">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-            <Link to="/menu" className="flex items-center gap-2">
-              <span className="text-xl">🍃</span>
-              <span className="text-lg font-bold tracking-tight">
-                Orderly
-              </span>
-            </Link>
-
-            <div className="flex items-center gap-5 text-sm">
-              <div className="flex items-center gap-1.5 text-stone-700">
-                <span>🪑</span>
-                <span className="font-medium">Table 12</span>
-              </div>
-
-              <Link
-                to="/cart"
-                className="flex items-center gap-1.5 font-medium"
-              >
-                🛒 Cart
-              </Link>
-            </div>
-          </div>
-        </header>
-
-        {/* Empty Cart */}
-        <main className="mx-auto max-w-5xl px-6 py-10">
-          <h1 className="text-3xl font-bold text-stone-900">
-            Your Cart
-          </h1>
-
-          <div className="mt-8 rounded-xl bg-[#fcfaf6] p-10 text-center">
-            <div className="text-5xl">🛒</div>
-
-            <h2 className="mt-4 text-xl font-bold">
-              Your cart is empty
-            </h2>
-
-            <p className="mt-2 text-sm text-stone-500">
-              Belum ada menu yang ditambahkan ke keranjang.
-            </p>
-
-            <Link
-              to="/menu"
-              className="mt-6 inline-block rounded-lg bg-[#603a1f] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#4d2e18]"
-            >
-              Lihat Menu →
-            </Link>
-          </div>
-        </main>
-      </div>
-    )
-  }
-
   return (
     <div className="min-h-screen bg-[#f8f3eb] text-stone-900">
+      <Header />
 
-      {/* ================= HEADER ================= */}
-      <header className="border-b border-stone-200 bg-[#fbf8f2]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+      <main className="mx-auto max-w-5xl px-6 py-10">
+        <h1 className="text-3xl font-bold text-stone-900">
+          Your Cart
+        </h1>
 
-          {/* Logo */}
+        <div className="mt-8 rounded-xl bg-[#fcfaf6] p-10 text-center">
+          <div className="text-5xl">🛒</div>
+
+          <h2 className="mt-4 text-xl font-bold">
+            Your cart is empty
+          </h2>
+
+          <p className="mt-2 text-sm text-stone-500">
+            Belum ada menu yang ditambahkan ke keranjang.
+          </p>
+
           <Link
             to="/menu"
-            className="flex items-center gap-2"
+            className="mt-6 inline-block rounded-lg bg-[#603a1f] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#4d2e18]"
           >
-            <span className="text-xl">🍃</span>
-
-            <span className="text-lg font-bold tracking-tight">
-              Orderly
-            </span>
+            Lihat Menu →
           </Link>
-
-          {/* Right Header */}
-          <div className="flex items-center gap-5 text-sm">
-
-            {/* Table */}
-            <div className="flex items-center gap-1.5 text-stone-700">
-              <span>🪑</span>
-              <span className="font-medium">
-                Table 12
-              </span>
-            </div>
-
-            {/* Cart */}
-            <Link
-              to="/cart"
-              className="relative flex items-center gap-1.5 font-medium"
-            >
-              <span className="text-lg">🛒</span>
-              <span>Cart</span>
-
-              <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
-                {items.length}
-              </span>
-            </Link>
-
-          </div>
         </div>
-      </header>
-
+      </main>
+    </div>
+  )
+}
+  return (
+    <div className="min-h-screen bg-[#f8f3eb] text-stone-900">
+      <Header />
 
       {/* ================= MAIN ================= */}
       <main className="mx-auto max-w-5xl px-6 py-8">

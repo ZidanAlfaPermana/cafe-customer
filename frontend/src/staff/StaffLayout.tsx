@@ -22,11 +22,12 @@ export default function StaffLayout() {
           </button>
         </div>
         <nav className={`${open ? 'flex' : 'hidden'} mt-2 flex-col gap-2 md:flex`}>
-          <NavLink to="/petugas" end onClick={close} className={link}>🔔 Pesanan Masuk</NavLink>
-          <NavLink to="/petugas/riwayat" onClick={close} className={link}>🕘 Riwayat Pesanan</NavLink>
-          <NavLink to="/petugas/menu" onClick={close} className={link}>🍽️ Menu & Produk</NavLink>
+          <NavLink to="/petugas" end onClick={close} className={link}> Pesanan Masuk</NavLink>
+          <NavLink to="/petugas/riwayat" onClick={close} className={link}> Riwayat Pesanan</NavLink>
+          <NavLink to="/petugas/menu" onClick={close} className={link}> Menu & Produk</NavLink>
+          <NavLink to="/petugas/meja" onClick={close} className={link}> Kelola Meja</NavLink>
           <button onClick={() => { logout(); navigate('/petugas/login') }} className="px-4 py-3 text-left text-sm text-white">
-            ↪ Logout
+             Logout
           </button>
         </nav>
       </aside>
