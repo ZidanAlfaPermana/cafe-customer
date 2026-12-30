@@ -23,6 +23,7 @@ export class OrdersAndMenus1798626341455 implements MigrationInterface {
 
     public async down(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.dropColumn("orders", "customer_name");
+        await queryRunner.dropColumn("menus", "description");
     }
 
 }
