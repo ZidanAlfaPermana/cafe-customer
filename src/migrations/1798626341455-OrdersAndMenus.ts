@@ -12,6 +12,14 @@ export class OrdersAndMenus1798626341455 implements MigrationInterface {
             })
         );
         await queryRunner.addColumn(
+            "orders",
+            new TableColumn({
+                name: "customer_note",
+                type: "text",
+                isNullable: true,
+            })
+        );
+        await queryRunner.addColumn(
             "menus",
             new TableColumn({
                 name: "description",
@@ -31,6 +39,7 @@ export class OrdersAndMenus1798626341455 implements MigrationInterface {
 
     public async down(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.dropColumn("orders", "customer_name");
+        await queryRunner.dropColumn("orders", "customer_note");
         await queryRunner.dropColumn("menus", "description");
         await queryRunner.dropColumn("menus", "image_url");
     }
