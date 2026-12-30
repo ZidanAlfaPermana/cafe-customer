@@ -4,6 +4,7 @@ import { AppDataSource } from "./config/database.config";
 import { config } from "./config/env.config";
 import { logger } from "./utils/logger";
 import type { Server } from "http";
+import { ordersService } from "./services";
 
 let server: Server;
 
@@ -44,6 +45,13 @@ process.on("uncaughtException", (err) => {
 async function bootstrap(): Promise<void> {
     await AppDataSource.initialize();
     logger.info("Database terhubung");
+
+    // cek order kedaluwarsa saat start, lalu tiap 1 menit
+    const batalkan = () => ordersService.batalkanOrderKedaluwarsa()
+        .then((jumlah) => { if (jumlah) logger.info(`${jumlah} order kedaluwarsa dibatalkan`); })
+        .catch((err) => logger.error("Gagal membatalkan order kedaluwarsa", { error: String(err) }));
+    void batalkan();
+    setInterval(batalkan, 60_000).unref();
 
     server = app.listen(config.app.port, () => {
         logger.info(`Server berjalan di http://localhost:${config.app.port}`);

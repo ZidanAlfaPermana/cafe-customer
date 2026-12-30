@@ -29,6 +29,12 @@ export class Orders {
     @JoinColumn({ name: "table_id", foreignKeyConstraintName: "orders_table_id_fkey" })
     table?: Tables;
 
+    @Column({ name: "customer_name", type: "varchar" })
+    customerName!: string;
+
+    @Column({ name: "customer_note", type: "text", nullable: true })
+    customerNote!: string | null;
+
     @Column({ name: "session_id", type: "uuid" })
     sessionId!: string;
 

@@ -20,6 +20,12 @@ export class Menus {
     @Column({ name: "is_available", type: "boolean", default: false, nullable: true })
     isAvailable!: boolean;
 
+    @Column({ type: "text", nullable: true })
+    description!: string | null;
+
+    @Column({ name: "image_url", type: "text", nullable: true })
+    imageUrl!: string | null;
+
     @CreateDateColumn({ name: "created_at", type: "timestamp", nullable: true })
     createdAt!: Date;
 

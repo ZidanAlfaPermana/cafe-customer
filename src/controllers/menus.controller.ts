@@ -21,12 +21,12 @@ export const getMenusById = asyncHandler(async (req, res) => {
 });
 
 export const buatMenus = asyncHandler(async (req, res) => {
-    response.dibuat(res, await menusService.buatMenus(ambilDto<MenusDto>(req)));
+    response.dibuat(res, await menusService.buatMenus(ambilDto<MenusDto>(req), req.file?.buffer));
 });
 
 export const updateMenus = asyncHandler(async (req, res) => {
     const { id } = ambilDto<UuidParamDto>(req, "params");
-    response.diubah(res, await menusService.updateMenus(id, ambilDto<MenusDto>(req)));
+    response.diubah(res, await menusService.updateMenus(id, ambilDto<MenusDto>(req), req.file?.buffer));
 });
 
 export const hapusMenus = asyncHandler(async (req, res) => {

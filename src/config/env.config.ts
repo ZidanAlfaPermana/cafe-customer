@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import path from "path";
 
 dotenv.config();
 
@@ -33,6 +34,9 @@ export const config = {
         refreshExpiresIn: wajibAda("JWT_REFRESH_EXPIRES_IN"),
         refreshSecret: wajibAda("JWT_REFRESH_SECRET"),
         accessExpiresIn: opsional("JWT_ACCESS_EXPIRES_IN", "15m"),
+    },
+    upload: {
+        menuDir: opsional("UPLOAD_MENU_DIR", path.resolve(__dirname, "..", "..", "asset", "image", "menu")),
     },
     cors: {
         origins: opsional("CORS_ORIGINS", "http://localhost:5173").split(","),

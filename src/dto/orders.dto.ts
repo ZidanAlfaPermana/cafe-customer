@@ -1,7 +1,8 @@
 import type { OrderStatus } from "../entities/Orders.entity";
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateNested } from "class-validator";
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min, ValidateNested } from "class-validator";
 import { ListQueryDto } from "./common.dto";
 import { Type } from "class-transformer";
+import { Trim } from "./decorators/transform";
 
 export const SORT_ORDERS = ["orderCode", "status", "paymentMethod", "totalAmount", "paidAt", "createdAt"] as const;
 
@@ -40,6 +41,16 @@ export class OrdersDto {
 
     @IsUUID("all", { message: "idempotencyKey harus berupa uuid" })
     idempotencyKey!: string;
+
+    @Trim()
+    @IsString({ message: "customerName wajib diisi" })
+    @Length(1, 100, { message: "customerName 1 sampai 100 karakter" })
+    customerName!: string;
+
+    @IsOptional()
+    @IsString({ message: "customerNote harus berupa teks" })
+    @MaxLength(500, { message: "customerNote maksimal 500 karakter" })
+    customerNote?: string;
 
     @IsIn(["CASH", "QRIS"], { message: "paymentMethod harus CASH atau QRIS" })
     paymentMethod!: "CASH" | "QRIS";

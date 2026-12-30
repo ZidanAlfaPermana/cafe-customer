@@ -1,4 +1,4 @@
-import { IsBoolean, IsBooleanString, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Max, Min } from "class-validator";
+import { IsBoolean, IsBooleanString, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min } from "class-validator";
 import { ListQueryDto } from "./common.dto";
 import { Trim } from "./decorators/transform";
 
@@ -23,6 +23,11 @@ export class MenusDto {
     @IsString({ message: "Nama menu harus berupa teks" })
     @Length(2, 100, { message: "Nama menu 2 sampai 100 karakter" })
     name!: string;
+
+    @IsOptional()
+    @IsString({ message: "Deskripsi harus berupa teks" })
+    @MaxLength(1000, { message: "Deskripsi maksimal 1000 karakter" })
+    description?: string;
 
     @IsInt({ message: "Harga harus berupa bilangan bulat" })
     @Min(0, { message: "Harga tidak boleh negatif" })

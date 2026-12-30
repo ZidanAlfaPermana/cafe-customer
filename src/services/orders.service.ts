@@ -1,5 +1,5 @@
 import { randomBytes } from "crypto";
-import { FindOptionsOrder, FindOptionsWhere, ILike, In, Repository } from "typeorm";
+import { FindOptionsOrder, FindOptionsWhere, ILike, In, LessThan, Repository } from "typeorm";
 import { Menus, Orders, OrderStatus, PaymentMethod, Tables } from "../entities";
 import { SORT_ORDERS } from "../dto/orders.dto";
 import { ValidationError, NotFoundError } from "../utils/AppError";
@@ -20,6 +20,8 @@ const ALUR_STATUS: Record<OrderStatus, OrderStatus[]> = {
 export interface OrdersBody {
     tableId: string;
     idempotencyKey: string;
+    customerName: string;
+    customerNote?: string;
     paymentMethod: PaymentMethod;
     items: { menuId: string; qty: number; note?: string }[];
 }
@@ -30,8 +32,16 @@ export class OrdersService {
         private readonly menusRepo: Repository<Menus>,
         private readonly tablesRepo: Repository<Tables>,
     ) {}
+    async batalkanOrderKedaluwarsa() {
+        const hasil = await this.ordersRepo.update(
+            { status: In(["WAITING_CASH_PAYMENT", "WAITING_QRIS_PAYMENT"]), expiresAt: LessThan(new Date()) },
+            { status: "EXPIRED" },
+        );
+        return hasil.affected ?? 0;
+    }
 
     async getSemuaOrders(lq: ListQuery, filter: { status?: OrderStatus; tableId?: string } = {}) {
+        await this.batalkanOrderKedaluwarsa();
         const dasar: FindOptionsWhere<Orders> = hanyaYangDiisi({
             status: filter.status,
             tableId: filter.tableId,
@@ -54,6 +64,7 @@ export class OrdersService {
     }
 
     async getOrdersById(id: string) {
+        await this.batalkanOrderKedaluwarsa();
         const data = await this.ordersRepo.findOne({ where: { id }, relations: { items: true } });
         if (!data) throw new NotFoundError("Orders");
         return data;
@@ -64,7 +75,7 @@ export class OrdersService {
             where: { idempotencyKey: data.idempotencyKey, sessionId },
             relations: { items: true },
         });
-        if (sudahAda) return sudahAda;
+        if (sudahAda) return this.getOrdersById(sudahAda.id);
 
         const meja = await this.tablesRepo.findOneBy({ id: data.tableId, is_active: true });
         if (!meja) throw new ValidationError([{ field: "tableId", pesan: "Meja tidak ditemukan atau tidak aktif" }]);
@@ -96,6 +107,8 @@ export class OrdersService {
         return this.ordersRepo.save(this.ordersRepo.create({
             orderCode: `ORD-${randomBytes(4).toString("hex").toUpperCase()}`,
             tableId: meja.id,
+            customerName: data.customerName,
+            customerNote: data.customerNote ?? null,
             sessionId,
             idempotencyKey: data.idempotencyKey,
             paymentMethod: data.paymentMethod,
@@ -108,11 +121,11 @@ export class OrdersService {
 
     async updateStatusOrders(id: string, status: OrderStatus) {
         const order = await this.getOrdersById(id);
+        if (status === "PAID" && order.status === "EXPIRED") {
+            throw new ValidationError([{ field: "status", pesan: "Batas waktu pembayaran sudah lewat, order dibatalkan" }]);
+        }
         if (!ALUR_STATUS[order.status].includes(status)) {
             throw new ValidationError([{ field: "status", pesan: `Tidak bisa dari ${order.status} ke ${status}` }]);
-        }
-        if (status === "PAID" && order.expiresAt && order.expiresAt.getTime() < Date.now()) {
-            throw new ValidationError([{ field: "status", pesan: "Batas waktu pembayaran sudah lewat" }]);
         }
         order.status = status;
         if (status === "PAID") order.paidAt = new Date();

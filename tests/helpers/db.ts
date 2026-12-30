@@ -40,6 +40,7 @@ export const bodyOrder = (tableId: string, menuId: string, extra: object = {}) =
     tableId,
     idempotencyKey: randomUUID(),
     paymentMethod: "CASH",
+    customerName: "Andi",
     items: [{ menuId, qty: 2 }],
     ...extra,
 });
