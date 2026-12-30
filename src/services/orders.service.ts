@@ -9,12 +9,12 @@ import { hanyaYangDiisi } from "./user.service";
 const BATAS_BAYAR_MS = 15 * 60 * 1000;
 
 const ALUR_STATUS: Record<OrderStatus, OrderStatus[]> = {
-    WAITING_CASH_PAYMENT: ["PAID", "EXPIRED"],
-    WAITING_QRIS_PAYMENT: ["PAID", "EXPIRED"],
+    WAITING_PAYMENT: ["PAID", "EXPIRED"],
     PAID: ["PREPARING"],
     PREPARING: ["COMPLETED"],
     COMPLETED: [],
     EXPIRED: [],
+    CANCELED: []
 };
 
 export interface OrdersBody {
@@ -112,7 +112,7 @@ export class OrdersService {
             sessionId,
             idempotencyKey: data.idempotencyKey,
             paymentMethod: data.paymentMethod,
-            status: data.paymentMethod === "CASH" ? "WAITING_CASH_PAYMENT" : "WAITING_QRIS_PAYMENT",
+            status: "WAITING_PAYMENT"/*data.paymentMethod === "CASH" ? "WAITING_CASH_PAYMENT" : "WAITING_QRIS_PAYMENT"*/,
             totalAmount,
             expiresAt: new Date(Date.now() + BATAS_BAYAR_MS),
             items,
