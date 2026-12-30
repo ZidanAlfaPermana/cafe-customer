@@ -5,6 +5,6 @@ export class UserResponseDto {
     @Expose() nama!: string;
     @Expose() email!: string;
     @Expose() status!: string;
-    @Expose() createdAt!: Date;
+    @Expose() created_at!: Date;
     // password TIDAK diberi @Expose, jadi tidak pernah ikut keluar
 }

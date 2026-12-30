@@ -13,7 +13,7 @@ export interface UserBody {
     status: "aktif" | "nonaktif" | "suspended";
 }
 
-export const SORT_PESERTA = ["nama", "fase", "createdAt"] as const;
+export const SORT_USER = ["nama", "fase", "createdAt"] as const;
 
 export function hanyaYangDiisi<T extends object>(data: T): Partial<T> {
     return Object.fromEntries(
@@ -29,7 +29,7 @@ export class UserService {
             status: filter.status,
         }) as FindOptionsWhere<User>;
 
-        const sortBy = SORT_PESERTA.find(k => k === lq.sortBy) ?? "createdAt";
+        const sortBy = SORT_USER.find(k => k === lq.sortBy) ?? "createdAt";
         const order = { [sortBy]: lq.order ?? "ASC" } as FindOptionsOrder<User>;
 
         const [data, total] = await this.repo.findAndCount({

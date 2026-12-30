@@ -3,9 +3,7 @@ import { Expose } from "class-transformer";
 
 export class TablesResponseDto {
     @Expose() id!: string;
-    @Expose() nama!: string;
-    @Expose() email!: string;
-    @Expose() keahlian!: string[];
-    @Expose() createdAt!: Date;
-    @Expose() updatedAt!: Date;
+    @Expose() name!: string;
+    @Expose() is_active!: string;
+    @Expose() updated_at!: Date;
 }

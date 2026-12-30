@@ -1,5 +1,17 @@
-import { IsBoolean, IsNotEmpty, IsOptional, IsString, MinLength } from "class-validator";
+import {
+    IsBoolean,
+    IsBooleanString,
+    IsIn,
+    IsNotEmpty,
+    IsOptional,
+    IsString,
+    MaxLength,
+    MinLength
+} from "class-validator";
+import {ListQueryDto} from "./common.dto";
+import {Trim} from "./decorators/transform";
 
+const SORT_TABLES = ["nama", "isActive", "updatedAt"] as const;
 export class TablesDto {
     @IsString({ message: "Nama meja harus berupa teks" })
     @IsNotEmpty({ message: "Nama meja wajib diisi" })
@@ -13,4 +25,20 @@ export class TablesDto {
     @IsOptional()
     @IsBoolean({ message: "is_active harus berupa boolean" })
     is_active?: boolean;
+}
+
+export class ListTablesQueryDto extends ListQueryDto {
+    @IsOptional()
+    @IsIn(SORT_TABLES, {
+        message: `sortBy harus salah satu dari: ${SORT_TABLES.join(", ")}`,
+    })
+    sortBy: (typeof SORT_TABLES)[number] = "updatedAt";
+
+    @IsOptional()
+    @Trim()
+    @MaxLength(100, { message: "status aktif maksimal 100 kata"})
+    @IsBooleanString({
+        message: `status aktif harus salah satu dari: true atau false`,
+    })
+    isActive?: string;
 }

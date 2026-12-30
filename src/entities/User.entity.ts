@@ -19,7 +19,7 @@ export class User {
     @Column({ type: "varchar", length: 100, unique: true })
     email!: string;
 
-    @Column({ type: "enum", enum: ["aktif", "nonaktif", "suspended"], default: "aktif" })
+    @Column({ type: "varchar", default: "aktif", nullable: true })
     status!: StatusUser;
 
     @Column({ type: "varchar", select: false })

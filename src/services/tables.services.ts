@@ -1,6 +1,7 @@
-import { Repository } from "typeorm";
+import {FindOptionsOrder, FindOptionsWhere, Repository} from "typeorm";
 import { NotFoundError } from "../utils/AppError";
-import { Tables } from "../entities";
+import {Tables, User} from "../entities";
+import {hanyaYangDiisi, SORT_USER} from "./user.service";
 
 export interface TablesBody {
     name: string;
@@ -12,7 +13,21 @@ export class TablesService {
     constructor(private readonly tablesRepo: Repository<Tables>) {}
 
     getSemuaTables() {
-        return this.tablesRepo.find();
+        const where: FindOptionsWhere<Tables> = hanyaYangDiisi({
+            status: filter.status,
+        }) as FindOptionsWhere<User>;
+
+        const sortBy = SORT_USER.find(k => k === lq.sortBy) ?? "createdAt";
+        const order = { [sortBy]: lq.order ?? "ASC" } as FindOptionsOrder<User>;
+
+        const [data, total] = await this.repo.findAndCount({
+            where,
+            order,
+            skip: (lq.page - 1) * lq.limit, /*skip: lq.page * lq.limit,*/
+            take: lq.limit,
+        });
+
+        return { data, total, page: lq.page, limit: lq.limit };
     }
 
     async getTablesById(id: string) {
@@ -22,12 +37,11 @@ export class TablesService {
     }
 
     buatTables(data: TablesBody) {
-        return this.tablesRepo.save({
-
+        return this.tablesRepo.save(this.tablesRepo.create({
             name: data.name,
             qr_token: data.qr_token,
             is_active: data.is_active ?? false,
-        });
+        }));
     }
 
     async updateTables(id: string, data: TablesBody) {

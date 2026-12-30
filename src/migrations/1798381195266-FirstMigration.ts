@@ -10,8 +10,8 @@ export class FirstMigration1798381195266 implements MigrationInterface {
                 "nama" varchar(100) NOT NULL,
                 "email" varchar(100) UNIQUE NOT NULL,
                 "status" varchar DEFAULT 'aktif',
-                "createdAt" TIMESTAMP DEFAULT now(),
-                "updatedAt" TIMESTAMP DEFAULT now()
+                "created_at" TIMESTAMP DEFAULT now(),
+                "updated_at" TIMESTAMP DEFAULT now()
             )
         `);
 
@@ -47,7 +47,7 @@ export class FirstMigration1798381195266 implements MigrationInterface {
 
                 expires_at TIMESTAMP,
                 paid_at TIMESTAMP,
-                confirmed_by UUID,                      -- ID user kasir/admin yang konfirmasi lunas (jika CASH)
+                confirmed_by INT,                      -- ID user kasir/admin yang konfirmasi lunas (jika CASH)
                 created_at TIMESTAMP DEFAULT NOW()
             );
         `);
@@ -71,11 +71,11 @@ export class FirstMigration1798381195266 implements MigrationInterface {
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`DROP TABLE "user"`);
-        await queryRunner.query(`DROP TABLE "tables"`);
-        await queryRunner.query(`DROP TABLE "menus"`);
-        await queryRunner.query(`DROP TABLE "orders"`);
         await queryRunner.query(`DROP TABLE "order_items"`);
+        await queryRunner.query(`DROP TABLE "orders"`);
+        await queryRunner.query(`DROP TABLE "menus"`);
+        await queryRunner.query(`DROP TABLE "tables"`);
+        await queryRunner.query(`DROP TABLE "user"`);
     }
 
 }
