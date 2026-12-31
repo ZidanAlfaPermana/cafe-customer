@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { QRCodeSVG } from 'qrcode.react'
 import { api } from '../../api/client'
 import ErrorState from "../components/ErrorState.tsx";
+import ActionDialog from '../components/ActionDialog'
 
 type SortOption = 'num-asc' | 'num-desc' | 'name-asc' | 'name-desc'
 
@@ -116,6 +117,16 @@ export default function TablesPage() {
   const [page, setPage] = useState(1)
   const [sortOpen, setSortOpen] = useState(false)
   const sortRef = useRef<HTMLDivElement>(null)
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  async function confirmDelete() {
+    if (!deleteTarget) return
+    setDeleting(true)
+    await run(() => api(`/tables/${deleteTarget.id}`, 'DELETE'))
+    setDeleting(false)
+    setDeleteTarget(null)
+  }
 
   const tables = query.data ?? []
 
@@ -547,11 +558,7 @@ export default function TablesPage() {
                         <button
                             type="button"
                             disabled={query.isFetching}
-                            onClick={() => {
-                              if (window.confirm(`Hapus ${t.name}?`)) {
-                                run(() => api(`/tables/${t.id}`, 'DELETE'))
-                              }
-                            }}
+                            onClick={() => setDeleteTarget({ id: t.id, name: t.name })}
                             className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <svg
@@ -657,6 +664,18 @@ export default function TablesPage() {
               )}
             </>
         )}
+        <ActionDialog
+            open={Boolean(deleteTarget)}
+            variant="warning"
+            destructive
+            loading={deleting}
+            title={`Hapus ${deleteTarget?.name ?? 'meja'}?`}
+            description="QR code meja ini tidak akan bisa digunakan lagi setelah dihapus."
+            confirmText="Ya, hapus"
+            cancelText="Batal"
+            onClose={() => setDeleteTarget(null)}
+            onConfirm={confirmDelete}
+        />
       </div>
   )
 }

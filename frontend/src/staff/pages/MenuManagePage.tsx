@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { deleteMenu, fetchProducts, saveMenu } from '../../api/menu'
+import {deleteMenu, fetchProducts, saveMenu} from '../../api/menu'
 import { formatRupiah } from '../../lib/format'
 import type { Product } from '../../types/menu' // sesuaikan path tipe jika berbeda
 import { useListControls } from '../useListControls'
 import { Toolbar, ListInfo, Pagination } from '../components/ListControls'
+import {useState} from "react";
+import ActionDialog from "../components/ActionDialog.tsx";
 
 const PRODUCT_SORT_OPTIONS = [
   { label: 'Nama A - Z', compare: (a: Product, b: Product) => a.name.localeCompare(b.name, 'id', { numeric: true }) },
@@ -35,6 +37,8 @@ export default function MenuManagePage() {
     queryFn: fetchProducts,
   })
 
+    const [deleteTarget, setDeleteTarget] = useState<typeof controls.pageItems[number] | null>(null)
+
   const action = useMutation({
     mutationFn: (run: () => Promise<unknown>) => run(),
     onSuccess: () => {
@@ -42,8 +46,30 @@ export default function MenuManagePage() {
     },
   })
 
+    const [coolingIds, setCoolingIds] = useState<Record<string, boolean>>({})
+
+    function onToggleWithCooldown(p: typeof controls.pageItems[number]) {
+        if (coolingIds[p.id] || action.isPending) return
+
+        setCoolingIds((prev) => ({ ...prev, [p.id]: true }))
+        handleToggleAvailability(p)
+
+        window.setTimeout(() => {
+            setCoolingIds((prev) => {
+                const next = { ...prev }
+                delete next[p.id]
+                return next
+            })
+        }, 320)
+    }
+
   const products = query.data ?? []
   const controls = useListControls(products, (product) => product.name, PRODUCT_SORT_OPTIONS)
+
+    function handleDelete(product: Product) {
+        if (!window.confirm(`Hapus ${product.name}?`)) return
+        action.mutate(() => deleteMenu(product.id))
+    }
 
   if (query.isPending) return <MenuSkeleton />
 
@@ -75,11 +101,6 @@ export default function MenuManagePage() {
         product.id,
       ),
     )
-  }
-
-  function handleDelete(product: Product) {
-    if (!window.confirm(`Hapus ${product.name}?`)) return
-    action.mutate(() => deleteMenu(product.id))
   }
 
   return (
@@ -123,72 +144,104 @@ export default function MenuManagePage() {
           </button>
         </div>
       ) : (
-        <>
-          <ul
-            className={`space-y-3 transition-opacity duration-200 ${
-              query.isFetching ? 'opacity-70' : 'opacity-100'
-            }`}
-          >
-            {controls.pageItems.map((p) => (
-              <li key={p.id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <img
-                      src={p.imageUrl ?? '/icon-192.png'}
-                      alt={p.name}
-                      className="h-20 w-20 shrink-0 rounded-xl object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-stone-800">{p.name}</p>
-                      <p className="mt-1 text-sm font-medium text-[#603a1f]">{formatRupiah(p.price)}</p>
-                      <p className="mt-1 text-xs text-stone-500">
-                        {p.isAvailable ? 'Menu tersedia' : 'Menu habis'}
-                      </p>
-                    </div>
-                  </div>
+          <>
+              <ul
+                  className={`space-y-3 transition-opacity duration-200 ${
+                      query.isFetching ? 'opacity-70' : 'opacity-100'
+                  }`}
+              >
+                  {controls.pageItems.map((p) => {
+                      const isCooling = Boolean(coolingIds[p.id])
+                      const isDisabled = action.isPending || isCooling
 
-                  <div className="flex flex-wrap items-center gap-4 border-t border-stone-100 pt-3 sm:border-0 sm:pt-0">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={p.isAvailable}
-                      aria-label={`Ketersediaan ${p.name}`}
-                      disabled={action.isPending}
-                      onClick={() => handleToggleAvailability(p)}
-                      className="flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      <span
-                        className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${
-                          p.isAvailable ? 'justify-end bg-green-600' : 'justify-start bg-stone-300'
-                        }`}
-                      >
-                        <span className="h-5 w-5 rounded-full bg-white shadow" />
-                      </span>
-                      <span className="text-xs text-stone-600">{p.isAvailable ? 'Tersedia' : 'Habis'}</span>
-                    </button>
+                      return (
+                          <li
+                              key={p.id}
+                              className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"
+                          >
+                              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                                  <div className="flex min-w-0 flex-1 items-center gap-4">
+                                      <img
+                                          src={p.imageUrl ?? '/icon-192.png'}
+                                          alt={p.name}
+                                          className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                                      />
+                                      <div className="min-w-0">
+                                          <p className="truncate font-semibold text-stone-800">{p.name}</p>
+                                          <p className="mt-1 text-sm font-medium text-[#603a1f]">
+                                              {formatRupiah(p.price)}
+                                          </p>
+                                          <p className="mt-1 text-xs text-stone-500">
+                                              {p.isAvailable ? 'Menu tersedia' : 'Menu habis'}
+                                          </p>
+                                      </div>
+                                  </div>
 
-                    <Link
-                      to={`/petugas/menu/${p.id}/edit`}
-                      className="text-sm font-medium text-stone-700 underline underline-offset-4 transition hover:text-[#603a1f]"
-                    >
-                      Edit
-                    </Link>
+                                  <div className="flex shrink-0 flex-wrap items-center gap-4 border-t border-stone-100 pt-3 sm:border-0 sm:pt-0">
+                                      <button
+                                          type="button"
+                                          role="switch"
+                                          aria-checked={p.isAvailable}
+                                          aria-label={`Ketersediaan ${p.name}`}
+                                          disabled={isDisabled}
+                                          onClick={() => onToggleWithCooldown(p)}
+                                          className="inline-flex cursor-pointer items-center gap-2.5 disabled:cursor-not-allowed disabled:opacity-70"
+                                      >
+                <span
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-300 ease-in-out ${
+                        p.isAvailable ? 'bg-emerald-600' : 'bg-stone-300'
+                    }`}
+                >
+                  <span
+                      className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-300 ease-in-out ${
+                          p.isAvailable ? 'translate-x-[22px]' : 'translate-x-0.5'
+                      }`}
+                  />
+                </span>
+                                          <span className="w-14 text-left text-xs font-medium text-stone-600">
+                  {p.isAvailable ? 'Tersedia' : 'Habis'}
+                </span>
+                                      </button>
 
-                    <button
-                      type="button"
-                      disabled={action.isPending}
-                      onClick={() => handleDelete(p)}
-                      className="text-sm font-medium text-red-700 transition hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <Pagination list={controls} itemLabel="menu" />
-        </>
+                                      <Link
+                                          to={`/petugas/menu/${p.id}/edit`}
+                                          className="cursor-pointer text-sm font-medium text-stone-700 underline underline-offset-4 transition-colors hover:text-[#603a1f]"
+                                      >
+                                          Edit
+                                      </Link>
+
+                                      <button
+                                          type="button"
+                                          disabled={action.isPending}
+                                          onClick={() => setDeleteTarget(p)}
+                                          className="cursor-pointer text-sm font-medium text-red-700 transition-colors hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                      >
+                                          Hapus
+                                      </button>
+                                  </div>
+                              </div>
+                          </li>
+                      )
+                  })}
+              </ul>
+              <Pagination list={controls} itemLabel="menu" />
+              <ActionDialog
+                  open={Boolean(deleteTarget)}
+                  variant="warning"
+                  destructive
+                  loading={action.isPending}
+                  title={`Hapus ${deleteTarget?.name ?? 'menu'}?`}
+                  description="Menu yang dihapus tidak dapat dikembalikan lagi."
+                  confirmText="Ya, hapus"
+                  cancelText="Batal"
+                  onClose={() => setDeleteTarget(null)}
+                  onConfirm={async () => {
+                      if (!deleteTarget) return
+                      await handleDelete(deleteTarget)
+                      setDeleteTarget(null)
+                  }}
+              />
+          </>
       )}
     </div>
   )

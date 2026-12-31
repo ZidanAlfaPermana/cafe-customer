@@ -6,6 +6,7 @@ type ErrorStateProps = {
     retrying?: boolean
     retryText?: string
     showReload?: boolean
+    fullScreen?: boolean
     className?: string
 }
 
@@ -23,14 +24,17 @@ export default function ErrorState({
                                        retrying = false,
                                        retryText = 'Coba lagi',
                                        showReload = true,
+                                       fullScreen = false,
                                        className = '',
                                    }: ErrorStateProps) {
     const message = getErrorMessage(error)
 
-    return (
+    const card = (
         <div
             role="alert"
-            className={`flex min-h-[360px] items-center justify-center rounded-2xl border border-stone-200 bg-white px-6 py-12 shadow-xs ${className}`}
+            className={`flex items-center justify-center rounded-2xl border border-stone-200 bg-white px-6 py-12 shadow-xs ${
+                fullScreen ? 'w-full max-w-md rounded-3xl p-7 sm:p-8' : 'min-h-[360px]'
+            } ${className}`}
         >
             <div className="flex max-w-sm flex-col items-center text-center">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 ring-8 ring-red-50/60">
@@ -105,4 +109,14 @@ export default function ErrorState({
             </div>
         </div>
     )
+
+    if (fullScreen) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[#f8f3eb] px-4 py-10">
+                {card}
+            </div>
+        )
+    }
+
+    return card
 }

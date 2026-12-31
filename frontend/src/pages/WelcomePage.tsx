@@ -41,6 +41,7 @@ export default function WelcomePage() {
 ) {
   return (
     <ErrorState
+        fullScreen={true}
       title="Meja gagal dimuat"
       error={meja.error}
       retrying={meja.isFetching}
