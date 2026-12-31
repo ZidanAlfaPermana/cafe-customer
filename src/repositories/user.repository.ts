@@ -30,7 +30,7 @@ export class UserRepository {
         return this.repo.findOneBy({ nama });
     }
 
-    async getUserDenganJurnal(id: number) {
+    async getUserDenganUser(id: number) {
         return this.repo.findOne({
             where: { id },
         });

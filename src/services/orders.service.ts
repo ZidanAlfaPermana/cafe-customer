@@ -55,6 +55,7 @@ export class OrdersService {
 
         const [data, total] = await this.ordersRepo.findAndCount({
             where,
+            relations: { table: true },   // nama meja selalu diambil langsung dari tabel tables
             order,
             skip: (lq.page - 1) * lq.limit,
             take: lq.limit,
@@ -65,7 +66,7 @@ export class OrdersService {
 
     async getOrdersById(id: string) {
         await this.batalkanOrderKedaluwarsa();
-        const data = await this.ordersRepo.findOne({ where: { id }, relations: { items: true } });
+        const data = await this.ordersRepo.findOne({ where: { id }, relations: { items: true, table: true } });
         if (!data) throw new NotFoundError("Orders");
         return data;
     }
@@ -104,7 +105,7 @@ export class OrdersService {
             throw new ValidationError([{ field: "items", pesan: "Total pesanan terlalu besar" }]);
         }
 
-        return this.ordersRepo.save(this.ordersRepo.create({
+        const tersimpan = await this.ordersRepo.save(this.ordersRepo.create({
             orderCode: `ORD-${randomBytes(4).toString("hex").toUpperCase()}`,
             tableId: meja.id,
             customerName: data.customerName,
@@ -117,6 +118,7 @@ export class OrdersService {
             expiresAt: new Date(Date.now() + BATAS_BAYAR_MS),
             items,
         }));
+        return this.getOrdersById(tersimpan.id);
     }
 
     async updateStatusOrders(id: string, status: OrderStatus) {

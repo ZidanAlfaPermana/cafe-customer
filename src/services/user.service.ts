@@ -52,12 +52,6 @@ export class UserService {
         return user;
     }
 
-    getUserDenganJurnal(id: number) {
-        return this.repo.findOne({
-            where: { id },
-        });
-    }
-
     async buatUser(data: UserBody) {
         const [duplikatNama, duplikatEmail] = await Promise.all([
             this.repo.findOneBy({ nama: data.nama }),

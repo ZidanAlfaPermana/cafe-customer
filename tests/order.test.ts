@@ -108,3 +108,16 @@ test("order-items: list, detail, error", async () => {
     await api().get(`/api/v1/order-items/${UUID_KOSONG}`).set(bearer(token)).expect(404);
     await api().get("/api/v1/order-items?orderId=abc").set(bearer(token)).expect(422);
 });
+
+test("nama meja di order ikut berubah saat meja diganti namanya, tanpa membocorkan qr_token", async () => {
+    const { id } = await pesan();
+    await db(E.Tables).update(d.table.id, { name: "Teras 5" });
+
+    const detail = await api().get(`/api/v1/orders/${id}`).expect(200);
+    const list = await api().get("/api/v1/orders").set(bearer(token)).expect(200);
+    const ubah = await status(id, "PAID").expect(200);
+
+    for (const order of [detail.body.data, list.body.data[0], ubah.body.data]) {
+        expect(order.table).toEqual({ id: d.table.id, name: "Teras 5" });
+    }
+});

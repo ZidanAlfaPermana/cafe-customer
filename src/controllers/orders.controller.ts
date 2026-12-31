@@ -9,6 +9,12 @@ import { UuidParamDto } from "../dto/common.dto";
 import { ListOrdersQueryDto, OrdersDto, StatusOrdersDto } from "../dto/orders.dto";
 import { ordersService } from "../services";
 import { config } from "../config/env.config";
+import { Orders } from "../entities";
+
+// Hanya id dan nama meja yang dikirim: qr_token tidak boleh bocor lewat response order
+function tampilkanOrder({ sessionId, idempotencyKey, table, ...order }: Orders) {
+    return { ...order, table: table && { id: table.id, name: table.name } };
+}
 function ambilSesiTamu(req: Request, res: Response): string {
     const lama: unknown = req.cookies?.guest_session;
     if (typeof lama === "string" && isUUID(lama)) return lama;
@@ -30,25 +36,24 @@ export const getSemuaOrders = asyncHandler(async (req, res) => {
         status: query.status,
         tableId: query.tableId,
     });
-    response.suksesDenganMeta(res, data, buatMeta(query.page, query.limit, total));
+    response.suksesDenganMeta(res, data.map(tampilkanOrder), buatMeta(query.page, query.limit, total));
 });
 
 export const getOrdersById = asyncHandler(async (req, res) => {
     const { id } = ambilDto<UuidParamDto>(req, "params");
-    const { sessionId, idempotencyKey, ...order } = await ordersService.getOrdersById(id);
-    response.sukses(res, order);
+    response.sukses(res, tampilkanOrder(await ordersService.getOrdersById(id)));
 });
 
 export const buatOrders = asyncHandler(async (req, res) => {
     const data = ambilDto<OrdersDto>(req);
     const order = await ordersService.buatOrders(data, ambilSesiTamu(req, res));
-    response.dibuat(res, order);
+    response.dibuat(res, tampilkanOrder(order));
 });
 
 export const updateStatusOrders = asyncHandler(async (req, res) => {
     const { id } = ambilDto<UuidParamDto>(req, "params");
     const { status } = ambilDto<StatusOrdersDto>(req);
-    response.diubah(res, await ordersService.updateStatusOrders(id, status));
+    response.diubah(res, tampilkanOrder(await ordersService.updateStatusOrders(id, status)));
 });
 
 export const hapusOrders = asyncHandler(async (req, res) => {
