@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
+import RouteErrorPage from './pages/RouteErrorPage'
 
 const MenuPage = lazy(() => import('./pages/MenuPage'))
 const ProductDetailPage = lazy(
@@ -66,82 +67,81 @@ function lazyElement(
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <Navigate to="/m/12" replace />,
-  },
-
-  {
-    path: '/m/:tableCode',
-    element: lazyElement(<WelcomePage />),
-  },
-
-  {
-    path: '/menu',
-    element: lazyElement(<MenuPage />),
-  },
-
-  {
-    path: '/menu/:id',
-    element: lazyElement(<ProductDetailPage />),
-  },
-
-  {
-    path: '/keranjang',
-    element: lazyElement(<CartPage />),
-  },
-
-  {
-    path: '/checkout',
-    element: lazyElement(<CheckoutPage />),
-  },
-
-  {
-    path: '/cek-pesanan',
-    element: lazyElement(<CheckOrderPage />),
-  },
-
-  {
-    path: '/pesanan/:nomor/berhasil',
-    element: lazyElement(<OrderPlacedPage />),
-  },
-
-  {
-    path: '/pesanan/:nomor',
-    element: lazyElement(<OrderStatusPage />),
-  },
-
-  {
-    path: '/petugas/login',
-    element: lazyElement(<LoginPage />),
-  },
-
-  {
-    path: '/petugas',
-    element: lazyElement(<StaffLayout />),
+    errorElement: <RouteErrorPage />,
     children: [
       {
-        index: true,
-        element: lazyElement(<OrdersPage />),
+        path: '/',
+        element: <Navigate to="/m/12" replace />,
       },
       {
-        path: 'riwayat',
-        element: lazyElement(<OrderHistoryPage />),
+        path: '/m/:tableCode',
+        element: lazyElement(<WelcomePage />),
       },
       {
-        path: 'menu',
-        element: lazyElement(<MenuManagePage />),
+        path: '/menu',
+        element: lazyElement(<MenuPage />),
       },
       {
-        path: 'menu/tambah',
-        element: lazyElement(<MenuFormPage />),
+        path: '/menu/:id',
+        element: lazyElement(<ProductDetailPage />),
       },
       {
-        path: 'menu/:id/edit',
-        element: lazyElement(<MenuFormPage />),
+        path: '/keranjang',
+        element: lazyElement(<CartPage />),
       },
       {
-        path: 'meja',
-        element: lazyElement(<TablesPage />),
+        path: '/checkout',
+        element: lazyElement(<CheckoutPage />),
+      },
+      {
+        path: '/cek-pesanan',
+        element: lazyElement(<CheckOrderPage />),
+      },
+      {
+        path: '/pesanan/:nomor/berhasil',
+        element: lazyElement(<OrderPlacedPage />),
+      },
+      {
+        path: '/pesanan/:nomor',
+        element: lazyElement(<OrderStatusPage />),
+      },
+      {
+        path: '/petugas/login',
+        element: lazyElement(<LoginPage />),
+      },
+      {
+        path: '/petugas',
+        element: lazyElement(<StaffLayout />),
+        children: [
+          {
+            index: true,
+            element: lazyElement(<OrdersPage />),
+          },
+          {
+            path: 'riwayat',
+            element: lazyElement(<OrderHistoryPage />),
+          },
+          {
+            path: 'menu',
+            element: lazyElement(<MenuManagePage />),
+          },
+          {
+            path: 'menu/tambah',
+            element: lazyElement(<MenuFormPage />),
+          },
+          {
+            path: 'menu/:id/edit',
+            element: lazyElement(<MenuFormPage />),
+          },
+          {
+            path: 'meja',
+            element: lazyElement(<TablesPage />),
+          },
+        ],
+      },
+      {
+        path: '*',
+        element: <RouteErrorPage />,
       },
     ],
   },
