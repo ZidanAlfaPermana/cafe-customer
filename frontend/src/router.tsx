@@ -44,6 +44,9 @@ const TablesPage = lazy(
 const MenuFormPage = lazy(
   () => import('./staff/pages/MenuFormPage'),
 )
+const CategoriesPage = lazy(
+  () => import('./staff/pages/CategoriesPage'),
+)
 
 function PageLoader() {
   return (
@@ -136,6 +139,10 @@ export const router = createBrowserRouter([
           {
             path: 'meja',
             element: lazyElement(<TablesPage />),
+          },
+          {
+            path: 'kategori',
+            element: lazyElement(<CategoriesPage />),
           },
         ],
       },

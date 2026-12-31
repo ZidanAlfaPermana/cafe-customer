@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { Armchair, ArrowRight, Leaf } from 'lucide-react'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import { setTable } from '../lib/table'
 import { products } from '../mocks/menu'
+import ErrorState from '../staff/components/ErrorState'
 
 export default function WelcomePage() {
   const { tableCode = '' } = useParams()
@@ -28,6 +29,26 @@ export default function WelcomePage() {
     )
   }
 
+  if (
+  meja.isError &&
+  !meja.data &&
+  !(
+    meja.error instanceof ApiError &&
+    [400, 404].includes(
+      meja.error.status,
+    )
+  )
+) {
+  return (
+    <ErrorState
+      title="Meja gagal dimuat"
+      error={meja.error}
+      retrying={meja.isFetching}
+      onRetry={() => meja.refetch()}
+    />
+  )
+}
+
   if (!meja.data?.is_active) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f8f3eb] px-6 text-stone-900">
@@ -39,6 +60,8 @@ export default function WelcomePage() {
       </main>
     )
   }
+
+  
 
   return (
     <main className="min-h-screen bg-[#f8f3eb] text-stone-900">
