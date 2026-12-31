@@ -3,11 +3,39 @@ import { Link } from 'react-router-dom'
 import { fetchOrder } from '../api/order'
 import Header from '../components/Header'
 import { formatRupiah } from '../lib/format'
-import { getMyOrders } from '../lib/myOrders'
+import { getMyOrders  } from '../lib/myOrders'
+import { getTableId } from '../lib/table'
 
 async function fetchMyOrders() {
-  const results = await Promise.allSettled(getMyOrders().map(fetchOrder))
-  return results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+  const ids = getMyOrders()
+  const tableId = getTableId()
+
+  const results = await Promise.allSettled(
+    ids.map((id) => fetchOrder(id)),
+  )
+
+  const orders = results.flatMap((result) =>
+    result.status === 'fulfilled'
+      ? [result.value]
+      : [],
+  )
+
+  if (!tableId) {
+    return []
+  }
+
+  return orders.filter(
+    (order) => order.tableId === tableId,
+  )
+}
+
+const statusLabel: Record<string, string> = {
+  WAITING_PAYMENT: 'Menunggu Pembayaran',
+  PAID: 'Pembayaran Diterima',
+  PREPARING: 'Pesanan Diproses',
+  COMPLETED: 'Pesanan Selesai',
+  EXPIRED: 'Kedaluwarsa',
+  CANCELED: 'Dibatalkan',
 }
 
 export default function CheckOrderPage() {
@@ -21,42 +49,60 @@ export default function CheckOrderPage() {
       <Header />
 
       <main className="mx-auto max-w-lg p-4">
-        <h1 className="text-2xl font-bold">Pesanan Saya</h1>
+        <h1 className="text-2xl font-bold">
+          Pesanan Saya
+        </h1>
 
         {query.isPending && (
-          <p className="mt-4 text-stone-600">Memuat pesanan...</p>
-        )}
-
-        {query.isError && (
-          <p className="mt-4 text-red-700">Pesanan gagal dimuat.</p>
-        )}
-
-        {query.data?.length === 0 && (
           <p className="mt-4 text-stone-600">
-            Belum ada pesanan.{' '}
-            <Link to="/menu" className="font-medium underline">
-              Lihat menu
-            </Link>
+            Memuat pesanan...
           </p>
         )}
 
+        {query.isError && (
+          <p className="mt-4 text-red-700">
+            Pesanan gagal dimuat.
+          </p>
+        )}
+
+        {!query.isPending &&
+          query.data?.length === 0 && (
+            <p className="mt-4 text-stone-600">
+              Belum ada pesanan.{' '}
+              <Link
+                to="/menu"
+                className="font-medium underline"
+              >
+                Lihat menu
+              </Link>
+            </p>
+          )}
+
         <ul className="mt-4 space-y-3">
           {query.data?.map((order) => (
-            <li key={order.orderNumber}>
+            <li key={order.id}>
               <Link
-                to={`/pesanan/${order.orderNumber}`}
+                to={`/pesanan/${order.id}`}
                 className="block rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md"
               >
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="font-bold">#{order.orderNumber}</p>
+                    <p className="font-bold">
+                      #{order.orderCode}
+                    </p>
 
                     <p className="mt-1 text-sm text-stone-600">
-                      {order.items.length} item · Meja {order.tableCode}
+                      {order.items?.length ?? 0} item · Meja{' '}
+                      {order.tableId}
                     </p>
 
                     <p className="mt-2 font-semibold">
-                      {formatRupiah(order.total)}
+                      {formatRupiah(order.totalAmount)}
+                    </p>
+
+                    <p className="mt-2 text-sm font-medium text-amber-900">
+                      {statusLabel[order.status] ??
+                        order.status}
                     </p>
                   </div>
 

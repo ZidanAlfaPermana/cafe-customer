@@ -1,49 +1,167 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQueryClient } from '@tanstack/react-query'
-import { deleteProduct, products, setAvailability } from '../../mocks/menu'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import {
+  deleteMenu,
+  fetchProducts,
+  saveMenu,
+} from '../../api/menu'
+
 import { formatRupiah } from '../../lib/format'
 
 export default function MenuManagePage() {
   const client = useQueryClient()
-  const [, setVersion] = useState(0)
 
-  function refresh() {
-    setVersion((v) => v + 1)
-    client.invalidateQueries({ queryKey: ['products'] })
+  const query = useQuery({
+    queryKey: ['products'],
+    queryFn: fetchProducts,
+  })
+
+  const action = useMutation({
+    mutationFn: (run: () => Promise<unknown>) => run(),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ['products'] })
+    },
+  })
+
+  if (query.isPending) {
+    return <p>Memuat menu...</p>
   }
+
+  if (query.isError) {
+    return <p>Menu gagal dimuat.</p>
+  }
+
+  const products = query.data
 
   return (
     <div className="space-y-4">
+      {/* Header */}
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Daftar Menu</h2>
-        <Link to="/petugas/menu/tambah" className="rounded-full bg-[#603a1f] px-5 py-2 text-white">+ Tambah Menu</Link>
+        <h2 className="text-xl font-bold text-stone-800">
+          Daftar Menu
+        </h2>
+
+        <Link
+          to="/petugas/menu/tambah"
+          className="rounded-full bg-[#603a1f] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#4d2f19]"
+        >
+          + Tambah Menu
+        </Link>
       </div>
 
-      {products.length === 0 && <p>Belum ada menu.</p>}
-      <ul className="space-y-2">
+      {/* Error */}
+      {action.isError && (
+        <div
+          role="alert"
+          className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {action.error.message}. Menu yang pernah dipesan mungkin
+          tidak bisa dihapus, tandai Habis saja.
+        </div>
+      )}
+
+      {/* Empty */}
+      {products.length === 0 && (
+        <div className="rounded-2xl bg-white p-8 text-center text-stone-500">
+          Belum ada menu.
+        </div>
+      )}
+
+      {/* Menu list */}
+      <ul className="space-y-3">
         {products.map((p) => (
-          <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-3">
-            <img src={p.imageUrl} alt="" className="h-12 w-12 rounded-lg bg-stone-100 object-cover" />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{p.name}</p>
-              <p className="text-sm text-stone-600">{formatRupiah(p.price)}</p>
+          <li
+            key={p.id}
+            className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-100"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              {/* Image + information */}
+              <div className="flex min-w-0 flex-1 items-center gap-4">
+                <img
+                  src={p.imageUrl ?? '/icon-192.png'}
+                  alt={p.name}
+                  className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                />
+
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-stone-800">
+                    {p.name}
+                  </p>
+
+                  <p className="mt-1 text-sm font-medium text-[#603a1f]">
+                    {formatRupiah(p.price)}
+                  </p>
+
+                  <p className="mt-1 text-xs text-stone-500">
+                    {p.isAvailable ? 'Menu tersedia' : 'Menu habis'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex flex-wrap items-center gap-4 border-t border-stone-100 pt-3 sm:border-0 sm:pt-0">
+                {/* Availability */}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={p.isAvailable}
+                  aria-label={`Ketersediaan ${p.name}`}
+                  disabled={action.isPending}
+                  onClick={() =>
+                    action.mutate(() =>
+                      saveMenu(
+                        {
+                          name: p.name,
+                          description: p.description ?? undefined,
+                          price: p.price,
+                          categoryId: p.categoryId || null,
+                          isAvailable: !p.isAvailable,
+                        },
+                        p.id,
+                      ),
+                    )
+                  }
+                  className="flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <span
+                    className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${
+                      p.isAvailable
+                        ? 'justify-end bg-green-600'
+                        : 'justify-start bg-stone-300'
+                    }`}
+                  >
+                    <span className="h-5 w-5 rounded-full bg-white shadow" />
+                  </span>
+
+                  <span className="text-xs text-stone-600">
+                    {p.isAvailable ? 'Tersedia' : 'Habis'}
+                  </span>
+                </button>
+
+                {/* Edit */}
+                <Link
+                  to={`/petugas/menu/${p.id}/edit`}
+                  className="text-sm font-medium text-stone-700 underline underline-offset-4 transition hover:text-[#603a1f]"
+                >
+                  Edit
+                </Link>
+
+                {/* Delete */}
+                <button
+                  type="button"
+                  disabled={action.isPending}
+                  onClick={() => {
+                    if (window.confirm(`Hapus ${p.name}?`)) {
+                      action.mutate(() => deleteMenu(p.id))
+                    }
+                  }}
+                  className="text-sm font-medium text-red-700 transition hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Hapus
+                </button>
+              </div>
             </div>
-            <button
-              onClick={() => { setAvailability(p.id, !p.isAvailable); refresh() }}
-              className={`rounded-full px-3 py-1 text-sm ${p.isAvailable ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
-            >
-              {p.isAvailable ? 'Tersedia' : 'Habis'}
-            </button>
-            <Link to={`/petugas/menu/${p.id}/edit`} className="text-sm underline">Edit</Link>
-            <button
-              onClick={() => {
-                if (window.confirm(`Hapus ${p.name}?`)) { deleteProduct(p.id); refresh() }
-              }}
-              className="text-sm text-red-700"
-            >
-              Hapus
-            </button>
           </li>
         ))}
       </ul>

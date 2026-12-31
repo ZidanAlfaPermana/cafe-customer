@@ -6,8 +6,8 @@ export interface CartContextValue {
   totalQuantity: number
   subtotal: number
   addItem: (item: CartItem) => void
-  setQuantity: (productId: number, quantity: number) => void
-  removeItem: (productId: number) => void
+  setQuantity: (productId: string, quantity: number) => void
+  removeItem: (productId: string) => void
   clear: () => void
 }
 

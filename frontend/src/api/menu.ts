@@ -1,42 +1,103 @@
-import { categories, products } from '../mocks/menu'
 import type { Category, Product } from '../types/menu'
+import { api } from './client'
 
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const BACKEND_URL = 'http://localhost:3000'
 
-export async function fetchCategories(): Promise<Category[]> {
-  await delay(400)
-  return categories
+export interface MenuResponse {
+  data: Product[]
+  total: number
+  page: number
+  limit: number
 }
 
-export async function fetchProducts(): Promise<Product[]> {
-  await delay(400)
-  return products
+export interface MenuInput {
+  name: string
+  description?: string
+  price: number
+  isAvailable?: boolean
+  categoryId?: string | null
 }
 
-export async function fetchProduct(id: number): Promise<Product> {
-  await delay(300)
-  const product = products.find((p) => p.id === id)
-  if (!product) throw new Error('Produk tidak ditemukan')
-  return product
-}
-
-const MENU_KEY = 'orderly-mock-menu'
-type NewProduct = Omit<(typeof products)[number], 'id' | 'isAvailable'>
-
-function loadAdded(): typeof products {
-  try {
-    return JSON.parse(localStorage.getItem(MENU_KEY) ?? '[]')
-  } catch {
-    return []
+function withImageUrl(product: Product): Product {
+  return {
+    ...product,
+    imageUrl: product.imageUrl
+      ? product.imageUrl.startsWith('http')
+        ? product.imageUrl
+        : `${BACKEND_URL}${product.imageUrl}`
+      : null,
   }
 }
 
-products.push(...loadAdded())
+export const fetchCategories = async (): Promise<Category[]> => {
+  const response = await api<Category[] | { data: Category[] }>(
+    '/categories?limit=100&sortBy=sortOrder&order=ASC',
+  )
 
-export function addProduct(input: NewProduct) {
-  const id = Math.max(0, ...products.map((p) => p.id)) + 1
-  const product = { ...input, id, isAvailable: true }
-  localStorage.setItem(MENU_KEY, JSON.stringify([...loadAdded(), product]))
-  products.push(product)
+  if (Array.isArray(response)) {
+    return response
+  }
+
+  return response.data ?? []
 }
 
+export const fetchProducts = async (): Promise<Product[]> => {
+  const response = await api<Product[] | MenuResponse>(
+    '/menus?limit=100&sortBy=name&order=ASC',
+  )
+
+  const products = Array.isArray(response)
+    ? response
+    : response.data ?? []
+
+  return products.map(withImageUrl)
+}
+
+export const fetchProduct = async (
+  id: string,
+): Promise<Product> => {
+  const product = await api<Product>(`/menus/${id}`)
+
+  return withImageUrl(product)
+}
+
+export const saveMenu = (
+  input: MenuInput,
+  id?: string,
+) =>
+  api<Product>(
+    id ? `/menus/${id}` : '/menus',
+    id ? 'PUT' : 'POST',
+    input,
+  )
+
+export const saveMenuWithImage = async (
+  input: MenuInput,
+  image: File,
+  id?: string,
+) => {
+  const formData = new FormData()
+
+  formData.append('name', input.name)
+  formData.append('description', input.description ?? '')
+  formData.append('price', String(input.price))
+  formData.append(
+    'isAvailable',
+    String(input.isAvailable ?? false),
+  )
+
+  if (input.categoryId) {
+    formData.append('categoryId', input.categoryId)
+  }
+
+  formData.append('image', image)
+
+  return api<Product>(
+    id ? `/menus/${id}` : '/menus',
+    id ? 'PUT' : 'POST',
+    formData,
+  )
+}
+
+export const deleteMenu = (id: string) =>
+  api<void>(`/menus/${id}`, 'DELETE')

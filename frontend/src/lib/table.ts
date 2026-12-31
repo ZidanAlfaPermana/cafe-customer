@@ -1,4 +1,10 @@
-const KEY = 'orderly-table'
+export const getTableId = () =>
+  localStorage.getItem('orderly-table-id') ?? ''
 
-export const getTableCode = () => localStorage.getItem(KEY) ?? '12' // 12 = cadangan untuk demo
-export const setTableCode = (code: string) => localStorage.setItem(KEY, code)
+export const getTableCode = () =>
+  localStorage.getItem('orderly-table') ?? '-'
+
+export function setTable(id: string, name: string) {
+  localStorage.setItem('orderly-table-id', id)
+  localStorage.setItem('orderly-table', name.replace('Meja ', ''))
+}

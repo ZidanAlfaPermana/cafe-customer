@@ -1,14 +1,14 @@
 export interface Category {
-  id: number
+  id: string
   name: string
 }
 
 export interface Product {
-  id: number
-  categoryId: number
+  id: string
   name: string
-  description: string
-  price: number // rupiah, bilangan bulat
-  imageUrl: string
+  description: string | null
+  price: number
   isAvailable: boolean
+  imageUrl: string | null
+  categoryId: string | null
 }

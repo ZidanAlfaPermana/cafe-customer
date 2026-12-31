@@ -1,10 +1,13 @@
-// Login tiruan. Belum aman; nanti diganti API Zidan.
-const KEY = 'orderly-staff'
+import { api, clearToken, getToken, setToken } from '../api/client'
 
-export function login(email: string, password: string) {
-  const ok = email === 'staff@skyview.test' && password === 'demo123'
-  if (ok) sessionStorage.setItem(KEY, '1')
-  return ok
+export async function login(email: string, password: string) {
+  const data = await api<{ accessToken: string }>('/login', 'POST', { email, password })
+  setToken(data.accessToken)
 }
-export const isLoggedIn = () => sessionStorage.getItem(KEY) === '1'
-export const logout = () => sessionStorage.removeItem(KEY)
+
+export const isLoggedIn = () => !!getToken()
+
+export function logout() {
+  clearToken()
+  return fetch('/api/v1/logout', { method: 'POST' })
+}

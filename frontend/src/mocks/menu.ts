@@ -1,16 +1,16 @@
 import type { Category, Product } from '../types/menu'
 
 export const categories: Category[] = [
-  { id: 1, name: 'Coffee' },
-  { id: 2, name: 'Food' },
-  { id: 3, name: 'Dessert' },
-  { id: 4, name: 'Drinks' },
+  { id: '1', name: 'Coffee' },
+  { id: '2', name: 'Food' },
+  { id: '3', name: 'Dessert' },
+  { id: '4', name: 'Drinks' },
 ]
 
 export const products: Product[] = [
   {
-    id: 1,
-    categoryId: 1,
+    id: '1',
+    categoryId: '1',
     name: 'Iced Latte',
     description: 'Smooth coffee with fresh milk and ice.',
     price: 28000,
@@ -18,8 +18,8 @@ export const products: Product[] = [
     isAvailable: true,
   },
   {
-    id: 2,
-    categoryId: 2,
+    id: '2',
+    categoryId: '2',
     name: 'Chicken Burger',
     description: 'Grilled chicken, fresh lettuce, and house sauce.',
     price: 35000,
@@ -27,8 +27,8 @@ export const products: Product[] = [
     isAvailable: true,
   },
   {
-    id: 3,
-    categoryId: 3,
+    id: '3',
+    categoryId: '3',
     name: 'Chocolate Cake',
     description: 'Rich chocolate cake with ganache.',
     price: 25000,
@@ -36,62 +36,51 @@ export const products: Product[] = [
     isAvailable: true,
   },
   {
-    id: 4,
-    categoryId: 4,
+    id: '4',
+    categoryId: '4',
     name: 'Matcha Latte',
     description: 'Creamy matcha with steamed milk.',
     price: 30000,
     imageUrl: '/images/matcha-latte.jpg',
-    isAvailable: false, // untuk menguji tampilan produk habis
+    isAvailable: false,
   },
 ]
 
-export function toggleProductAvailability(productId: number) {
-  const product = products.find(
-    (p) => p.id === productId,
+export type ProductInput = Omit<Product, 'id' | 'isAvailable'>
+
+export function addProduct(input: ProductInput) {
+  const id = String(
+    Math.max(0, ...products.map((p) => Number(p.id))) + 1,
   )
 
-  if (!product) return
-
-  product.isAvailable = !product.isAvailable
+  products.push({
+    ...input,
+    id,
+    isAvailable: false,
+  })
 }
 
-const DB_KEY = 'orderly-mock-menu-v2'
-type ProductInput = Omit<(typeof products)[number], 'id' | 'isAvailable'>
+export function updateProduct(id: string, input: ProductInput) {
+  const index = products.findIndex((p) => p.id === id)
+  if (index === -1) return
 
-export function syncProducts() {
-  try {
-    const saved = localStorage.getItem(DB_KEY)
-    if (saved) products.splice(0, products.length, ...JSON.parse(saved))
-  } catch {
-    // data rusak: pakai data awal
+  products[index] = {
+    ...input,
+    id,
+    isAvailable: products[index].isAvailable,
   }
 }
 
-const persist = () => localStorage.setItem(DB_KEY, JSON.stringify(products))
+export function deleteProduct(id: string) {
+  const index = products.findIndex((p) => p.id === id)
+  if (index === -1) return
 
-export function addProduct(input: ProductInput) {
-  const id = Math.max(0, ...products.map((p) => p.id)) + 1
-  products.push({ ...input, id, isAvailable: true })
-  persist()
+  products.splice(index, 1)
 }
 
-export function updateProduct(id: number, input: ProductInput) {
-  const i = products.findIndex((p) => p.id === id)
-  if (i >= 0) products[i] = { ...products[i], ...input }
-  persist()
-}
+export function setAvailability(id: string, isAvailable: boolean) {
+  const index = products.findIndex((p) => p.id === id)
+  if (index === -1) return
 
-export function deleteProduct(id: number) {
-  const i = products.findIndex((p) => p.id === id)
-  if (i >= 0) products.splice(i, 1)
-  persist()
+  products[index].isAvailable = isAvailable
 }
-
-export function setAvailability(id: number, available: boolean) {
-  const i = products.findIndex((p) => p.id === id)
-  if (i >= 0) products[i] = { ...products[i], isAvailable: available }
-  persist()
-}
-
-syncProducts()

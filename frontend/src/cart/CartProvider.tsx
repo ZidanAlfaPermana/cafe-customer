@@ -27,11 +27,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       subtotal: items.reduce((sum, i) => sum + i.price * i.quantity, 0),
       addItem: (item) =>
         setItems((current) => {
-          const existing = current.find((i) => i.productId === item.productId)
+          const existing = current.find(
+            (i) => i.productId === item.productId,
+          )
+
           if (!existing) return [...current, item]
+
           return current.map((i) =>
             i.productId === item.productId
-              ? { ...i, quantity: i.quantity + item.quantity, note: item.note ?? i.note }
+              ? {
+                  ...i,
+                  quantity: i.quantity + item.quantity,
+                  note: item.note ?? i.note,
+                }
               : i,
           )
         }),
@@ -39,14 +47,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setItems((current) =>
           quantity <= 0
             ? current.filter((i) => i.productId !== productId)
-            : current.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
+            : current.map((i) =>
+                i.productId === productId ? { ...i, quantity } : i,
+              ),
         ),
       removeItem: (productId) =>
-        setItems((current) => current.filter((i) => i.productId !== productId)),
+        setItems((current) =>
+          current.filter((i) => i.productId !== productId),
+        ),
       clear: () => setItems([]),
     }),
     [items],
   )
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+  return (
+    <CartContext.Provider value={value}>{children}</CartContext.Provider>
+  )
 }

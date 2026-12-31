@@ -5,10 +5,11 @@ import { fetchProduct } from '../api/menu'
 import { useCart } from '../cart/useCart'
 import { formatRupiah } from '../lib/format'
 import Header from '../components/Header'
+import { ListSkeleton } from '../components/Skeleton'
 
 export default function ProductDetailPage() {
   const { id } = useParams()
-  const productId = Number(id)
+  const productId =  id ?? ''
   const navigate = useNavigate()
   const { addItem } = useCart()
 
@@ -21,15 +22,8 @@ export default function ProductDetailPage() {
     retry: false,
   })
 
-  if (query.isPending) {
-    return (
-      <div className="min-h-screen bg-[#f8f3eb]">
-        <Header />
-        <p className="p-6 text-stone-600">Memuat produk...</p>
-      </div>
-    )
-  }
-
+ if (query.isPending) return <ListSkeleton  />
+ 
   if (query.isError) {
     return (
       <div className="min-h-screen bg-[#f8f3eb]">
@@ -89,7 +83,7 @@ export default function ProductDetailPage() {
           {/* ================= IMAGE ================= */}
           <div className="overflow-hidden rounded-xl bg-[#e8ded0]">
             <img
-              src={product.imageUrl}
+               src={product.imageUrl ?? '/icon-192.png'}
               alt={product.name}
               className="aspect-square w-full object-cover"
             />

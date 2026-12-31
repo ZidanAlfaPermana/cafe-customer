@@ -1,41 +1,148 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import MenuPage from './pages/MenuPage'
-import ProductDetailPage from './pages/ProductDetailPage'
-import CartPage from './pages/CartPage'
-import CheckoutPage from './pages/CheckoutPage'
-import OrderPlacedPage from './pages/OrderPlacedPage'
-import OrderStatusPage from './pages/OrderStatusPage'
-import StaffLayout from './staff/StaffLayout'
-import LoginPage from './staff/pages/LoginPage'
-import OrdersPage from './staff/pages/OrdersPage'
-import WelcomePage from './pages/WelcomePage'
-import MenuManagePage from './staff/pages/MenuManagePage'
-import TablesPage from './staff/pages/TablesPage'
-import MenuFormPage from './staff/pages/MenuFormPage'
-import CheckOrderPage from './pages/MyOrdersPage'
+import { lazy, Suspense } from 'react'
+
+const MenuPage = lazy(() => import('./pages/MenuPage'))
+const ProductDetailPage = lazy(
+  () => import('./pages/ProductDetailPage'),
+)
+const CartPage = lazy(() => import('./pages/CartPage'))
+const CheckoutPage = lazy(
+  () => import('./pages/CheckoutPage'),
+)
+const OrderPlacedPage = lazy(
+  () => import('./pages/OrderPlacedPage'),
+)
+const OrderStatusPage = lazy(
+  () => import('./pages/OrderStatusPage'),
+)
+const WelcomePage = lazy(
+  () => import('./pages/WelcomePage'),
+)
+const CheckOrderPage = lazy(
+  () => import('./pages/MyOrdersPage'),
+)
+
+const StaffLayout = lazy(
+  () => import('./staff/StaffLayout'),
+)
+const LoginPage = lazy(
+  () => import('./staff/pages/LoginPage'),
+)
+const OrdersPage = lazy(
+  () => import('./staff/pages/OrdersPage'),
+)
+const OrderHistoryPage = lazy(
+  () => import('./staff/pages/OrderHistoryPage'),
+)
+const MenuManagePage = lazy(
+  () => import('./staff/pages/MenuManagePage'),
+)
+const TablesPage = lazy(
+  () => import('./staff/pages/TablesPage'),
+)
+const MenuFormPage = lazy(
+  () => import('./staff/pages/MenuFormPage'),
+)
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#f8f3eb]">
+      <p className="text-stone-600">
+        Memuat halaman...
+      </p>
+    </div>
+  )
+}
+
+function lazyElement(
+  element: React.ReactNode,
+) {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      {element}
+    </Suspense>
+  )
+}
 
 export const router = createBrowserRouter([
- { path: '/', element: <Navigate to="/m/12" replace /> },
-  { path: '/m/:tableCode', element: <WelcomePage /> },
-  { path: '/menu', element: <MenuPage /> },
-  { path: '/menu/:id', element: <ProductDetailPage /> },
-  { path: '/keranjang', element: <CartPage /> },
-  { path: '/checkout', element: <CheckoutPage /> },
-    { path: '/cek-pesanan', element: <CheckOrderPage /> },
-  // di children /petugas
-  { path: '/pesanan/:nomor/berhasil', element: <OrderPlacedPage /> },
-  { path: '/pesanan/:nomor', element: <OrderStatusPage /> },
-  { path: '/petugas/login', element: <LoginPage /> },
-{
-  path: '/petugas',
-  element: <StaffLayout />,
-  children: [
-    { index: true, element: <OrdersPage /> },
-    { path: 'riwayat', element: <OrdersPage history /> },
-    { path: 'menu', element: <MenuManagePage /> },
-    { path: 'menu/tambah', element: <MenuFormPage /> },
-    { path: 'menu/:id/edit', element: <MenuFormPage /> },
-    { path: 'meja', element: <TablesPage /> },
-  ],
-},
+  {
+    path: '/',
+    element: <Navigate to="/m/12" replace />,
+  },
+
+  {
+    path: '/m/:tableCode',
+    element: lazyElement(<WelcomePage />),
+  },
+
+  {
+    path: '/menu',
+    element: lazyElement(<MenuPage />),
+  },
+
+  {
+    path: '/menu/:id',
+    element: lazyElement(<ProductDetailPage />),
+  },
+
+  {
+    path: '/keranjang',
+    element: lazyElement(<CartPage />),
+  },
+
+  {
+    path: '/checkout',
+    element: lazyElement(<CheckoutPage />),
+  },
+
+  {
+    path: '/cek-pesanan',
+    element: lazyElement(<CheckOrderPage />),
+  },
+
+  {
+    path: '/pesanan/:nomor/berhasil',
+    element: lazyElement(<OrderPlacedPage />),
+  },
+
+  {
+    path: '/pesanan/:nomor',
+    element: lazyElement(<OrderStatusPage />),
+  },
+
+  {
+    path: '/petugas/login',
+    element: lazyElement(<LoginPage />),
+  },
+
+  {
+    path: '/petugas',
+    element: lazyElement(<StaffLayout />),
+    children: [
+      {
+        index: true,
+        element: lazyElement(<OrdersPage />),
+      },
+      {
+        path: 'riwayat',
+        element: lazyElement(<OrderHistoryPage />),
+      },
+      {
+        path: 'menu',
+        element: lazyElement(<MenuManagePage />),
+      },
+      {
+        path: 'menu/tambah',
+        element: lazyElement(<MenuFormPage />),
+      },
+      {
+        path: 'menu/:id/edit',
+        element: lazyElement(<MenuFormPage />),
+      },
+      {
+        path: 'meja',
+        element: lazyElement(<TablesPage />),
+      },
+    ],
+  },
 ])

@@ -8,15 +8,16 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const navigate = useNavigate()
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const data = new FormData(e.currentTarget)
-    if (login(String(data.get('email')), String(data.get('password')))) {
-      navigate('/petugas', { replace: true })
-    } else {
-      setError('Email atau kata sandi salah.')
-    }
+ async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault()
+  const data = new FormData(e.currentTarget)
+  try {
+    await login(String(data.get('email')), String(data.get('password')))
+    navigate('/petugas', { replace: true })
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Login gagal.')
   }
+}
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#3b2a20] p-4">

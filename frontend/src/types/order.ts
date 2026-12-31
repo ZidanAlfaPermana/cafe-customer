@@ -1,42 +1,56 @@
-export type PickupMethod = 'PICK_UP' | 'DELIVER_TO_TABLE'
-export type OrderStatus = 'NEW' | 'READY' | 'COMPLETED' | 'CANCELLED'
+export type OrderStatus =
+  | 'WAITING_PAYMENT'
+  | 'PAID'
+  | 'PREPARING'
+  | 'COMPLETED'
+  | 'EXPIRED'
+  | 'CANCELED'
 
-// Isi keranjang: hanya ada di browser, belum dikirim ke server.
+export type PaymentMethod = 'CASH' | 'QRIS'
+
 export interface CartItem {
-  productId: number
+  productId: string
   name: string
-  imageUrl?: string
+  imageUrl?: string | null
   price: number
   quantity: number
   note?: string
 }
 
-// Satu baris pesanan dari server. Nama dan harga adalah salinan saat checkout.
 export interface OrderItem {
-  productName: string
+  id?: string
+  menuId: string
+  menuNameSnapshot: string
   unitPrice: number
-  quantity: number
-  note?: string
+  qty: number
+  subtotal: number
+  note?: string | null
 }
 
 export interface Order {
-  orderNumber: string
-  customerName: string // tambah
-  tableCode: string
-  pickupMethod: PickupMethod
+  id: string
+  orderCode: string
+  tableId: string
+  customerName: string
+  customerNote?: string | null
+  paymentMethod: PaymentMethod
   status: OrderStatus
-  note?: string
-  items: OrderItem[]
-  total: number
+  totalAmount: number
+  expiresAt?: string | null
+  paidAt?: string | null
   createdAt: string
+  items: OrderItem[]
 }
 
-// Data yang dikirim saat checkout. Sengaja tanpa harga dan total:
-// server yang menghitungnya dari database.
 export interface CreateOrderInput {
-  tableCode: string
+  tableId: string
+  idempotencyKey: string
   customerName: string
-  pickupMethod: PickupMethod
-  note?: string
-  items: { productId: number; quantity: number; note?: string }[]
+  customerNote?: string
+  paymentMethod: PaymentMethod
+  items: {
+    menuId: string
+    qty: number
+    note?: string
+  }[]
 }
