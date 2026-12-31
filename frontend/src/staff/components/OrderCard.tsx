@@ -10,14 +10,14 @@ interface OrderCardProps {
   onChange: (status: OrderStatus) => void
 }
 
-const labels: Record<OrderStatus, string> = {
+/*const labels: Record<OrderStatus, string> = {
   WAITING_PAYMENT: 'Menunggu Pembayaran',
   PAID: 'Pembayaran Diterima',
   PREPARING: 'Pesanan Diproses',
   COMPLETED: 'Pesanan Selesai',
   EXPIRED: 'Kedaluwarsa',
   CANCELED: 'Dibatalkan',
-}
+}*/
 
 export default function OrderCard({
   order,

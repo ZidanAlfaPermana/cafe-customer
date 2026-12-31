@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { QRCodeSVG } from 'qrcode.react'
 import { api } from '../../api/client'
-import ActionDialog from "../components/ActionDialog.tsx";
+import ErrorState from "../components/ErrorState.tsx";
 
 type SortOption = 'num-asc' | 'num-desc' | 'name-asc' | 'name-desc'
 
@@ -47,6 +47,60 @@ function getPageNumbers(current: number, total: number): (number | 'ellipsis')[]
   return pages
 }
 
+function TablesLoadingSkeleton() {
+  return (
+      <div className="space-y-4" aria-busy="true" aria-label="Memuat data meja">
+        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+          <div className="h-4 w-36 animate-pulse rounded-md bg-stone-200" />
+          <div className="mt-2 h-3 w-64 max-w-full animate-pulse rounded-md bg-stone-100" />
+          <div className="mt-3 flex gap-2">
+            <div className="h-10 flex-1 animate-pulse rounded-xl bg-stone-100" />
+            <div className="h-10 w-28 animate-pulse rounded-xl bg-stone-200" />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="h-10 flex-1 animate-pulse rounded-xl border border-stone-200 bg-white" />
+          <div className="h-10 w-full animate-pulse rounded-xl border border-stone-200 bg-white sm:w-44" />
+        </div>
+
+        <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
+          <svg
+              className="h-3.5 w-3.5 animate-spin text-[#603a1f]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" className="opacity-25" />
+            <path d="M21 12a9 9 0 0 0-9-9" strokeLinecap="round" />
+          </svg>
+          <span>Memuat daftar meja...</span>
+        </div>
+
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+              <li
+                  key={i}
+                  style={{ animationDelay: `${i * 75}ms` }}
+                  className="flex animate-pulse flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"
+              >
+                <div className="h-6 w-20 rounded-full bg-[#fbe0c3]/70" />
+                <div className="flex h-[138px] w-[138px] items-center justify-center rounded-xl border border-stone-200 bg-stone-50 p-3">
+                  <div className="h-full w-full rounded-lg bg-stone-200/80" />
+                </div>
+                <div className="flex w-full flex-col gap-1.5 pt-1">
+                  <div className="h-7 w-full rounded-lg bg-stone-200/70" />
+                  <div className="h-7 w-full rounded-lg bg-stone-100" />
+                </div>
+              </li>
+          ))}
+        </ul>
+      </div>
+  )
+}
+
 export default function TablesPage() {
   const query = useQuery({
     queryKey: ['tables'],
@@ -64,16 +118,6 @@ export default function TablesPage() {
   const sortRef = useRef<HTMLDivElement>(null)
 
   const tables = query.data ?? []
-  const [targetDelete, setTargetDelete] = useState<{ id: string; name: string } | null>(null)
-  const [deleting, setDeleting] = useState(false)
-
-  async function confirmDelete() {
-    if (!targetDelete) return
-    setDeleting(true)
-    await run(() => api(`/tables/${targetDelete.id}`, 'DELETE'))
-    setDeleting(false)
-    setTargetDelete(null)
-  }
 
   useEffect(() => {
     if (!sortOpen) return
@@ -168,33 +212,18 @@ export default function TablesPage() {
   }
 
   if (query.isPending) {
-    return (
-        <div className="space-y-4">
-          <div className="h-28 animate-pulse rounded-2xl border border-stone-200 bg-white" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                    key={i}
-                    className="h-56 animate-pulse rounded-2xl border border-stone-200 bg-white"
-                />
-            ))}
-          </div>
-        </div>
-    )
+    return <TablesLoadingSkeleton />
   }
 
   if (query.isError) {
     return (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-          <p className="text-sm font-medium text-red-800">Meja gagal dimuat.</p>
-          <button
-              type="button"
-              onClick={() => query.refetch()}
-              className="mt-3 rounded-lg bg-[#603a1f] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#4b2d18]"
-          >
-            Coba lagi
-          </button>
-        </div>
+        <ErrorState
+            title="Meja gagal dimuat"
+            description="Tidak bisa mengambil daftar meja saat ini. Pastikan koneksi lancar lalu coba muat ulang."
+            error={query.error}
+            retrying={query.isFetching}
+            onRetry={() => query.refetch()}
+        />
     )
   }
 
@@ -227,7 +256,7 @@ export default function TablesPage() {
             <button
                 type="submit"
                 disabled={query.isFetching}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-[#603a1f] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#4b2d18] disabled:opacity-50"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-[#603a1f] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#4b2d18] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <svg
                   className="h-4 w-4"
@@ -287,7 +316,7 @@ export default function TablesPage() {
                 onClick={() => setSortOpen((prev) => !prev)}
                 aria-expanded={sortOpen}
                 aria-haspopup="menu"
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium shadow-xs transition-colors sm:w-auto ${
+                className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium shadow-xs transition-colors sm:w-auto ${
                     sortOpen
                         ? 'border-[#603a1f] bg-[#fbe0c3]/40 text-[#3b2a20]'
                         : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
@@ -327,7 +356,7 @@ export default function TablesPage() {
                         type="button"
                         onClick={() => setSortOpen(false)}
                         aria-label="Tutup menu urutkan"
-                        className="rounded-md p-1 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
+                        className="cursor-pointer rounded-md p-1 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
                     >
                       <svg
                           className="h-3.5 w-3.5"
@@ -358,7 +387,7 @@ export default function TablesPage() {
                                 setSortBy(option.value)
                                 setPage(1)
                               }}
-                              className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                              className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
                                   selected
                                       ? 'bg-[#fbe0c3]/60 font-medium text-[#3b2a20]'
                                       : 'text-stone-700 hover:bg-stone-100'
@@ -402,7 +431,7 @@ export default function TablesPage() {
                                   setPageSize(limit)
                                   setPage(1)
                                 }}
-                                className={`rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+                                className={`cursor-pointer rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                                     active
                                         ? 'bg-[#603a1f] text-white'
                                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -420,10 +449,28 @@ export default function TablesPage() {
         </div>
 
         {totalItems > 0 && (
-            <p className="text-xs text-stone-500">
-              Menampilkan {startIndex + 1}-{endIndex} dari {totalItems} meja
-              {search.trim() && ` (total ${tables.length} meja)`}
-            </p>
+            <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
+              <p>
+                Menampilkan {startIndex + 1}-{endIndex} dari {totalItems} meja
+                {search.trim() && ` (total ${tables.length} meja)`}
+              </p>
+              {query.isFetching && (
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#603a1f]">
+              <svg
+                  className="h-3.5 w-3.5 animate-spin"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" className="opacity-25" />
+                <path d="M21 12a9 9 0 0 0-9-9" strokeLinecap="round" />
+              </svg>
+              <span>Memperbarui...</span>
+            </span>
+              )}
+            </div>
         )}
 
         {tables.length === 0 ? (
@@ -444,14 +491,18 @@ export default function TablesPage() {
                     setSearch('')
                     setPage(1)
                   }}
-                  className="mt-2.5 text-xs font-medium text-[#603a1f] underline"
+                  className="mt-2.5 cursor-pointer text-xs font-medium text-[#603a1f] underline"
               >
                 Reset pencarian
               </button>
             </div>
         ) : (
             <>
-              <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <ul
+                  className={`grid grid-cols-2 gap-3 transition-opacity duration-200 lg:grid-cols-4 ${
+                      query.isFetching ? 'opacity-70' : 'opacity-100'
+                  }`}
+              >
                 {paginatedTables.map((t) => (
                     <li
                         key={t.id}
@@ -474,7 +525,7 @@ export default function TablesPage() {
                             href={`/m/${t.id}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50"
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50"
                         >
                           <svg
                               className="h-3.5 w-3.5"
@@ -496,8 +547,12 @@ export default function TablesPage() {
                         <button
                             type="button"
                             disabled={query.isFetching}
-                            onClick={() => setTargetDelete({ id: t.id, name: t.name })}
-                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
+                            onClick={() => {
+                              if (window.confirm(`Hapus ${t.name}?`)) {
+                                run(() => api(`/tables/${t.id}`, 'DELETE'))
+                              }
+                            }}
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <svg
                               className="h-3.5 w-3.5"
@@ -536,7 +591,7 @@ export default function TablesPage() {
                           disabled={currentPage === 1}
                           onClick={() => setPage((prev) => Math.max(1, prev - 1))}
                           aria-label="Halaman sebelumnya"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-stone-200 text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <svg
                             className="h-4 w-4"
@@ -566,7 +621,7 @@ export default function TablesPage() {
                                       type="button"
                                       onClick={() => setPage(item)}
                                       aria-current={item === currentPage ? 'page' : undefined}
-                                      className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-semibold transition-colors ${
+                                      className={`inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-semibold transition-colors ${
                                           item === currentPage
                                               ? 'bg-[#603a1f] text-white'
                                               : 'border border-stone-200 text-stone-700 hover:bg-stone-50'
@@ -582,7 +637,7 @@ export default function TablesPage() {
                           disabled={currentPage === totalPages}
                           onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
                           aria-label="Halaman berikutnya"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-stone-200 text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <svg
                             className="h-4 w-4"
@@ -600,18 +655,6 @@ export default function TablesPage() {
                     </div>
                   </nav>
               )}
-              <ActionDialog
-                  open={Boolean(targetDelete)}
-                  variant="warning"
-                  destructive
-                  loading={deleting}
-                  title={`Hapus ${targetDelete?.name ?? ''}?`}
-                  description="QR code meja ini tidak akan bisa digunakan lagi setelah dihapus."
-                  confirmText="Ya, hapus"
-                  cancelText="Batal"
-                  onClose={() => setTargetDelete(null)}
-                  onConfirm={confirmDelete}
-              />
             </>
         )}
       </div>
