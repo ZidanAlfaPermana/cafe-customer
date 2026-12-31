@@ -64,6 +64,6 @@ export class OrdersDto {
 }
 
 export class StatusOrdersDto {
-    @IsIn(["PAID", "PREPARING", "COMPLETED", "EXPIRED"], { message: "status tidak valid" })
+    @IsIn(["PAID", "PREPARING", "COMPLETED", "EXPIRED", "CANCELED"], { message: "status tidak valid" })
     status!: OrderStatus;
 }
