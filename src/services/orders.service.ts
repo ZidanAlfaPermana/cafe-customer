@@ -9,7 +9,7 @@ import { hanyaYangDiisi } from "./user.service";
 const BATAS_BAYAR_MS = 15 * 60 * 1000;
 
 const ALUR_STATUS: Record<OrderStatus, OrderStatus[]> = {
-    WAITING_PAYMENT: ["PAID", "EXPIRED"],
+    WAITING_PAYMENT: ["PAID", "EXPIRED", "CANCELED"],
     PAID: ["PREPARING"],
     PREPARING: ["COMPLETED"],
     COMPLETED: [],
