@@ -31,6 +31,10 @@ export interface Order {
   id: string
   orderCode: string
   tableId: string
+  table?: {
+  id: string
+  name: string
+}
   customerName: string
   customerNote?: string | null
   paymentMethod: PaymentMethod

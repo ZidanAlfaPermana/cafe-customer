@@ -2,8 +2,7 @@ import type { Order, OrderStatus } from '../../types/order'
 import { formatRupiah } from '../../lib/format'
 import {
   UserRound,
-  Armchair,
-  X,
+  Armchair
 } from 'lucide-react'
 
 interface OrderCardProps {
@@ -48,7 +47,7 @@ export default function OrderCard({
 
         <p className="mt-1 flex items-center gap-2 text-sm text-stone-600">
           <Armchair size={16} strokeWidth={2} />
-          Meja {order.tableId}
+          {order.table?.name ?? order.tableId}
         </p>
 
         <p className="mt-1 flex items-center gap-2 text-sm text-stone-600">

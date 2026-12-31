@@ -91,11 +91,10 @@ export default function CheckOrderPage() {
                       #{order.orderCode}
                     </p>
 
-                    <p className="mt-1 text-sm text-stone-600">
-                      {order.items?.length ?? 0} item · Meja{' '}
-                      {order.tableId}
-                    </p>
-
+                   <p className="mt-1 text-sm text-stone-600">
+                    {order.items?.length ?? 0} item ·{' '}
+                    {order.table?.name ?? order.tableId}
+                  </p>
                     <p className="mt-2 font-semibold">
                       {formatRupiah(order.totalAmount)}
                     </p>
