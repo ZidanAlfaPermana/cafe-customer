@@ -11,7 +11,6 @@ import { ordersService } from "../services";
 import { config } from "../config/env.config";
 import { Orders } from "../entities";
 
-// Hanya id dan nama meja yang dikirim: qr_token tidak boleh bocor lewat response order
 function tampilkanOrder({ sessionId, idempotencyKey, table, ...order }: Orders) {
     return { ...order, table: table && { id: table.id, name: table.name } };
 }
