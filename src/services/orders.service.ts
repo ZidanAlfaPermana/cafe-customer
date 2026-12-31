@@ -55,7 +55,7 @@ export class OrdersService {
 
         const [data, total] = await this.ordersRepo.findAndCount({
             where,
-            relations: { table: true },   // nama meja selalu diambil langsung dari tabel tables
+            relations: { table: true, items: true },
             order,
             skip: (lq.page - 1) * lq.limit,
             take: lq.limit,
