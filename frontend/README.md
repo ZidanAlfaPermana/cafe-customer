@@ -1,75 +1,93 @@
-# React + TypeScript + Vite
+# Orderly — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+ Pemesanan cafe lewat QR di meja. Pelanggan memesan tanpa login dan membayar di kasir. Penjual mengelola pesanan lewat dashboard.
 
-Currently, two official plugins are available:
+## Fitur
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Pelanggan**
+- Sambutan per meja dari hasil scan QR (`/m/{idMeja}`)
+- Menu dengan kategori, pencarian, dan detail produk
+- Keranjang dan checkout
+- Pesanan Saya (disimpan di perangkat) dan status pesanan yang diperbarui otomatis
 
-## React Compiler
+**Penjual**
+- Login staff
+- Pesanan masuk, ubah status, dan riwayat
+- Kelola menu (tambah, edit, hapus, foto, ketersediaan)
+- Tambah dan lihat kategori
+- Kelola meja dan QR Code
+- Cari, urutkan, dan pagination di halaman daftar
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**PWA**
+- Bisa dipasang
+- Tampilan aplikasi dan menu terakhir bisa dibuka saat offline
+- Data pesanan dan login tidak di-cache
 
-## Expanding the ESLint configuration
+## Teknologi
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, React Hook Form, Zod, vite-plugin-pwa.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+`vite-plugin-pwa` dipakai karena membuat manifest dan service worker dari konfigurasi Vite, tanpa menulis service worker sendiri.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Kebutuhan
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js
+- Backend Orderly (branch `backend`) yang berjalan di `http://localhost:3000`
+- PostgreSQL (dipakai backend)
 
+## Cara menjalankan
+
+1. Jalankan backend. Salin `.env.example` menjadi `.env`, isi datanya, lalu:
+
+   ```bash
+   npm install
+   npm run migration:run
+   npm run dev
+   ```
+
+2. Jalankan frontend:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+3. Buka `http://localhost:5173/petugas/login`.
+
+Permintaan ke `/api` diteruskan ke backend lewat proxy di `vite.config.ts`.
+
+Akun staff dibuat langsung di database. Tidak ada halaman registrasi.
+
+## Uji PWA
+
+```bash
+npm run build
+npm run preview
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Buka `http://localhost:4173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Alur uji
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. Login sebagai staff, tambah kategori, menu, dan meja.
+2. Ubah menu menjadi tersedia.
+3. Di halaman Meja, buka halaman meja, lalu pesan.
+4. Di dashboard, proses pesanan dan lihat statusnya berubah di sisi pelanggan.
 
+## Struktur folder
+
+```text
+frontend/src/
+├─ api/          komunikasi dengan backend
+├─ cart/         keranjang
+├─ components/   komponen bersama
+├─ lib/          fungsi bantu
+├─ pages/        halaman pelanggan
+├─ staff/        dashboard penjual
+└─ types/        tipe TypeScript
 ```
+## Tim
+
+- Ajeng: frontend
+- Zidan: backend

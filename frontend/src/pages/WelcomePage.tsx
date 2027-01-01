@@ -131,11 +131,11 @@ export default function WelcomePage() {
             {/* Overlay gambar */}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5">
               <p className="text-sm font-medium text-white/90">
-                Disiapkan dengan segar untuk Anda
+                Nikmati makanan dan minuman favorit Anda
               </p>
 
               <p className="mt-1 text-xl font-bold text-white">
-                Nikmati waktu Anda
+                Temukan Kenyamanan di Setiap Tegukan
               </p>
             </div>
           </div>
