@@ -102,6 +102,116 @@ function TablesLoadingSkeleton() {
   )
 }
 
+function TableQrCard({
+                       table,
+                       disabled,
+                       onDelete,
+                     }: {
+  table: { id: string; name: string }
+  disabled: boolean
+  onDelete: () => void
+}) {
+  const qrQuery = useQuery({
+    queryKey: ['table-qr', table.id],
+    queryFn: () => api<{ qrToken: string }>(`/tables/${table.id}/qr`),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  })
+
+  const qrToken = qrQuery.data?.qrToken
+  const tablePath = qrToken
+      ? `/m/${table.id}?k=${encodeURIComponent(qrToken)}`
+      : `/m/${table.id}`
+  const qrUrl = `${window.location.origin}${tablePath}`
+
+  return (
+      <li className="flex flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm">
+      <span className="rounded-full bg-[#fbe0c3]/60 px-3 py-1 text-xs font-bold text-[#3b2a20]">
+        {table.name}
+      </span>
+
+        <div className="flex h-[136px] w-[136px] items-center justify-center rounded-xl border border-stone-200 bg-white p-2">
+          {qrQuery.isPending ? (
+              <div className="h-full w-full animate-pulse rounded-lg bg-stone-100" />
+          ) : qrQuery.isError || !qrToken ? (
+              <button
+                  type="button"
+                  onClick={() => qrQuery.refetch()}
+                  className="flex cursor-pointer flex-col items-center gap-1 text-center text-xs font-medium text-red-700 hover:text-red-800"
+              >
+                <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+                <span>Muat ulang QR</span>
+              </button>
+          ) : (
+              <QRCodeSVG value={qrUrl} size={120} marginSize={1} />
+          )}
+        </div>
+
+        <div className="flex w-full flex-col gap-1.5 pt-1">
+          <a
+              href={tablePath}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50"
+          >
+            <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+              <path d="M15 3h6v6" />
+              <path d="M10 14 21 3" />
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            </svg>
+            <span>Buka halaman</span>
+          </a>
+
+          <button
+              type="button"
+              disabled={disabled}
+              onClick={onDelete}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+              <path d="M3 6h18" />
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+            </svg>
+            <span>Hapus</span>
+          </button>
+        </div>
+      </li>
+  )
+}
+
 export default function TablesPage() {
   const query = useQuery({
     queryKey: ['tables'],
@@ -515,70 +625,12 @@ export default function TablesPage() {
                   }`}
               >
                 {paginatedTables.map((t) => (
-                    <li
+                    <TableQrCard
                         key={t.id}
-                        className="flex flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm"
-                    >
-                <span className="rounded-full bg-[#fbe0c3]/60 px-3 py-1 text-xs font-bold text-[#3b2a20]">
-                  {t.name}
-                </span>
-
-                      <div className="rounded-xl border border-stone-200 bg-white p-2">
-                        <QRCodeSVG
-                            value={`${window.location.origin}/m/${t.id}`}
-                            size={120}
-                            marginSize={1}
-                        />
-                      </div>
-
-                      <div className="flex w-full flex-col gap-1.5 pt-1">
-                        <a
-                            href={`/m/${t.id}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50"
-                        >
-                          <svg
-                              className="h-3.5 w-3.5"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              aria-hidden="true"
-                          >
-                            <path d="M15 3h6v6" />
-                            <path d="M10 14 21 3" />
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                          </svg>
-                          <span>Buka halaman</span>
-                        </a>
-
-                        <button
-                            type="button"
-                            disabled={query.isFetching}
-                            onClick={() => setDeleteTarget({ id: t.id, name: t.name })}
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <svg
-                              className="h-3.5 w-3.5"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              aria-hidden="true"
-                          >
-                            <path d="M3 6h18" />
-                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                          </svg>
-                          <span>Hapus</span>
-                        </button>
-                      </div>
-                    </li>
+                        table={t}
+                        disabled={query.isFetching}
+                        onDelete={() => setDeleteTarget({ id: t.id, name: t.name })}
+                    />
                 ))}
               </ul>
 

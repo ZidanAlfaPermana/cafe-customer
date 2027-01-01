@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Armchair, ArrowRight, Leaf } from 'lucide-react'
 import { api, ApiError } from '../api/client'
 import { setTable } from '../lib/table'
@@ -8,6 +9,14 @@ import ErrorState from '../staff/components/ErrorState'
 
 export default function WelcomePage() {
   const { tableCode = '' } = useParams()
+
+  const [params] = useSearchParams()
+  const qrToken = params.get('k')
+
+  useEffect(() => {
+    if (!qrToken) return
+    api('/guest/session', 'POST', { qrToken }).catch(() => {})
+  }, [qrToken])
 
   const meja = useQuery({
     queryKey: ['table', tableCode],
@@ -29,26 +38,66 @@ export default function WelcomePage() {
     )
   }
 
-  if (
-  meja.isError &&
-  !meja.data &&
-  !(
-    meja.error instanceof ApiError &&
-    [400, 404].includes(
-      meja.error.status,
+  const isInvalidTable =
+      !tableCode.trim() ||
+      (meja.isError &&
+          meja.error instanceof ApiError &&
+          [400, 404, 422].includes(meja.error.status))
+
+  if (isInvalidTable || (!meja.isPending && !meja.isError && !meja.data?.is_active)) {
+    return (
+        <main className="flex min-h-screen items-center justify-center bg-[#f8f3eb] px-4 py-10 text-stone-900">
+          <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-7 text-center shadow-xs sm:p-8">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fbe0c3]/70 text-[#603a1f] ring-8 ring-[#fbe0c3]/30">
+              <svg
+                  className="h-7 w-7"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+              >
+                <rect width="5" height="5" x="3" y="3" rx="1" />
+                <rect width="5" height="5" x="16" y="3" rx="1" />
+                <rect width="5" height="5" x="3" y="16" rx="1" />
+                <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                <path d="m14 14 7 7" />
+                <path d="m21 14-7 7" />
+              </svg>
+            </div>
+
+            <h1 className="mt-5 text-lg font-bold text-stone-900">
+              Meja tidak ditemukan
+            </h1>
+            <p className="mt-1.5 text-sm leading-relaxed text-stone-500">
+              QR meja tidak valid atau meja sudah tidak aktif. Silakan pindai ulang QR yang ada di mejamu.
+            </p>
+
+            <button
+                type="button"
+                onClick={() => meja.refetch()}
+                className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#603a1f] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#4b2d18]"
+            >
+              <span>Coba periksa lagi</span>
+            </button>
+          </div>
+        </main>
     )
-  )
-) {
-  return (
-    <ErrorState
-        fullScreen={true}
-      title="Meja gagal dimuat"
-      error={meja.error}
-      retrying={meja.isFetching}
-      onRetry={() => meja.refetch()}
-    />
-  )
-}
+  }
+
+  if (meja.isError) {
+    return (
+        <ErrorState
+            fullScreen
+            title="Meja gagal dimuat"
+            description="Layanan sedang mengalami kendala. Silakan coba beberapa saat lagi."
+            retrying={meja.isFetching}
+            onRetry={() => meja.refetch()}
+        />
+    )
+  }
 
   if (!meja.data?.is_active) {
     return (

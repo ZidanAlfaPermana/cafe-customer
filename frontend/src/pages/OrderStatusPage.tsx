@@ -1,4 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { likeMenu, unlikeMenu } from '../api/menu'
+import {useQuery, useQueryClient} from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { fetchOrder } from '../api/order'
 import { ApiError } from '../api/client'
@@ -25,35 +27,229 @@ const STATUS_LABEL: Record<string, string> = {
   CANCELED: 'Pesanan Dibatalkan',
 }
 
-const STATUS_BANNER: Record<string, { text: string; className: string }> = {
-  WAITING_PAYMENT: {
-    text: 'Pesanan berhasil dibuat dan menunggu pembayaran.',
-    className: 'bg-amber-100 text-amber-900',
-  },
-  PAID: {
-    text: 'Pembayaran diterima. Pesanan akan segera diproses.',
-    className: 'bg-blue-100 text-blue-800',
-  },
-  PREPARING: {
-    text: 'Pesananmu sedang disiapkan.',
-    className: 'bg-amber-100 text-amber-900',
-  },
+const STATUS_BANNER: Record<
+    string,
+    {
+      title: string
+      description: string
+      cardClass: string
+      iconClass: string
+      titleClass: string
+      descClass: string
+    }
+> = {
   COMPLETED: {
-    text: '🎉 Pesananmu sudah selesai!',
-    className: 'bg-green-100 text-green-800',
+    title: 'Pesanan Sudah Selesai',
+    description: 'Pesananmu sudah siap dan selesai. Selamat menikmati!',
+    cardClass: 'border-emerald-200 bg-emerald-50/80',
+    iconClass: 'bg-emerald-100 text-emerald-700',
+    titleClass: 'text-emerald-950',
+    descClass: 'text-emerald-800/80',
   },
   EXPIRED: {
-    text: 'Pesanan sudah kedaluwarsa.',
-    className: 'bg-stone-200 text-stone-700',
-  },
-  CANCELED: {
-    text: 'Pesanan dibatalkan.',
-    className: 'bg-red-100 text-red-800',
+    title: 'Pesanan Kedaluwarsa',
+    description: 'Batas waktu pembayaran telah berakhir. Silakan buat pesanan baru.',
+    cardClass: 'border-stone-200 bg-stone-100',
+    iconClass: 'bg-stone-200 text-stone-600',
+    titleClass: 'text-stone-900',
+    descClass: 'text-stone-600',
   },
 }
 
+function StatusBannerIcon({ status }: { status: string }) {
+  if (status === 'COMPLETED') {
+    return (
+        <svg
+            className="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <path d="m9 11 3 3L22 4" />
+        </svg>
+    )
+  }
+
+  return (
+      <svg
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </svg>
+  )
+}
+
+function OrderLikeSurvey({items}: { items: { menuId: string; menuNameSnapshot: string }[] }) {
+  const queryClient = useQueryClient()
+  const uniqueItems = Array.from(
+      new Map(items.map((item) => [item.menuId, item])).values(),
+  )
+
+  const [likedMap, setLikedMap] = useState<Record<string, boolean>>({})
+  const [coolingMap, setCoolingMap] = useState<Record<string, boolean>>({})
+  const [animatingMap, setAnimatingMap] = useState<Record<string, boolean>>({})
+  const [feedbackError, setFeedbackError] = useState('')
+
+  if (uniqueItems.length === 0) return null
+
+  async function handleToggle(menuId: string) {
+    if (coolingMap[menuId]) return
+
+    setFeedbackError('')
+    setCoolingMap((prev) => ({ ...prev, [menuId]: true }))
+    setAnimatingMap((prev) => ({ ...prev, [menuId]: true }))
+
+    const prevLiked = Boolean(likedMap[menuId])
+    const nextLiked = !prevLiked
+    setLikedMap((prev) => ({ ...prev, [menuId]: nextLiked }))
+
+    try {
+      const res = nextLiked
+          ? await likeMenu(menuId)
+          : await unlikeMenu(menuId)
+
+      if (typeof res?.liked === 'boolean') {
+        setLikedMap((prev) => ({ ...prev, [menuId]: res.liked! }))
+      }
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['products'] }),
+        queryClient.invalidateQueries({ queryKey: ['menus'] }),
+      ])
+    } catch {
+      setLikedMap((prev) => ({ ...prev, [menuId]: prevLiked }))
+      setFeedbackError('Gagal mengirim penilaian. Pastikan sesi QR masih aktif.')
+    } finally {
+      window.setTimeout(() => {
+        setAnimatingMap((prev) => {
+          const next = { ...prev }
+          delete next[menuId]
+          return next
+        })
+        setCoolingMap((prev) => {
+          const next = { ...prev }
+          delete next[menuId]
+          return next
+        })
+      }, 450)
+    }
+  }
+
+  return (
+      <section
+          aria-labelledby="survey-heading"
+          className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
+      >
+        <style>{`
+        @keyframes heartPop {
+          0% { transform: scale(1); }
+          35% { transform: scale(1.38); }
+          70% { transform: scale(0.9); }
+          100% { transform: scale(1); }
+        }
+      `}</style>
+
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
+            <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+            >
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
+
+          <div>
+            <h2 id="survey-heading" className="text-sm font-bold text-stone-900">
+              Apakah kamu menyukai pesananmu?
+            </h2>
+            <p className="mt-0.5 text-xs text-stone-500">
+              Tekan ikon hati pada menu favoritmu agar pelanggan lain ikut tahu.
+            </p>
+          </div>
+        </div>
+
+        <ul className="mt-4 divide-y divide-stone-100 rounded-xl border border-stone-100 bg-stone-50/60">
+          {uniqueItems.map((item) => {
+            const isLiked = Boolean(likedMap[item.menuId])
+            const isCooling = Boolean(coolingMap[item.menuId])
+            const isAnimating = Boolean(animatingMap[item.menuId])
+
+            return (
+                <li
+                    key={item.menuId}
+                    className="flex items-center justify-between gap-3 px-3.5 py-3"
+                >
+                  <p className="min-w-0 truncate text-sm font-medium text-stone-800">
+                    {item.menuNameSnapshot}
+                  </p>
+
+                  <button
+                      type="button"
+                      disabled={isCooling}
+                      aria-pressed={isLiked}
+                      aria-label={
+                        isLiked
+                            ? `Batal suka ${item.menuNameSnapshot}`
+                            : `Suka ${item.menuNameSnapshot}`
+                      }
+                      onClick={() => handleToggle(item.menuId)}
+                      className={`inline-flex w-28 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-75 ${
+                          isLiked
+                              ? 'border-rose-200 bg-rose-50 text-rose-600'
+                              : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+                      }`}
+                  >
+                    <svg
+                        style={
+                          isAnimating
+                              ? { animation: 'heartPop 420ms cubic-bezier(0.22, 1, 0.36, 1)' }
+                              : undefined
+                        }
+                        className="h-4 w-4 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill={isLiked ? 'currentColor' : 'none'}
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                    <span>{isLiked ? 'Disukai' : 'Suka'}</span>
+                  </button>
+                </li>
+            )
+          })}
+        </ul>
+
+        {feedbackError && (
+            <p role="alert" className="mt-3 text-xs font-medium text-red-700">
+              {feedbackError}
+            </p>
+        )}
+      </section>
+  )
+}
+
 export default function OrderStatusPage() {
-  // Route memakai parameter :nomor (bisa berisi id/kode pesanan)
   const { nomor = '' } = useParams()
 
   const query = useQuery({
@@ -61,7 +257,6 @@ export default function OrderStatusPage() {
     queryFn: () => fetchOrder(nomor),
     enabled: Boolean(nomor),
     retry: false,
-    // Hentikan polling saat pesanan sudah mencapai status final
     refetchInterval: (q) => {
       const status = q.state.data?.status
       return status && FINAL_STATUSES.has(status) ? false : 3000
@@ -119,9 +314,25 @@ export default function OrderStatusPage() {
         </p>
 
         {banner && (
-          <div aria-live="polite">
-            <p className={`mt-4 rounded-lg p-3 font-semibold ${banner.className}`}>{banner.text}</p>
-          </div>
+            <div
+                aria-live="polite"
+                className={`mt-4 flex items-start gap-3.5 rounded-2xl border p-4 shadow-xs ${banner.cardClass}`}
+            >
+              <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${banner.iconClass}`}
+              >
+                <StatusBannerIcon status={order.status} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className={`text-sm font-bold leading-tight ${banner.titleClass}`}>
+                  {banner.title}
+                </p>
+                <p className={`mt-1 text-xs leading-relaxed sm:text-sm ${banner.descClass}`}>
+                  {banner.description}
+                </p>
+              </div>
+            </div>
         )}
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -195,6 +406,10 @@ export default function OrderStatusPage() {
               </div>
             )}
           </div>
+        </div>
+
+        <div className="mt-6 grid gap-6 md:grid-cols-1">
+          {order.status === 'COMPLETED' && <OrderLikeSurvey items={items} />}
         </div>
       </main>
     </div>

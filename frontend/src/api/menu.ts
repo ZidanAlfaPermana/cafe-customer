@@ -53,6 +53,22 @@ export const fetchProducts = async (): Promise<Product[]> => {
   return products.map(withImageUrl)
 }
 
+export const fetchMenusSorted = async (
+    sortBy: 'name' | 'popular' | 'terjual',
+    order: 'ASC' | 'DESC' = 'DESC',
+    limit = 100,
+): Promise<Product[]> => {
+  const response = await api<Product[] | MenuResponse>(
+      `/menus?limit=${limit}&sortBy=${sortBy}&order=${order}`,
+  )
+
+  const products = Array.isArray(response)
+      ? response
+      : response.data ?? []
+
+  return products.map(withImageUrl)
+}
+
 export const fetchProduct = async (
   id: string,
 ): Promise<Product> => {
@@ -98,6 +114,12 @@ export const saveMenuWithImage = async (
     formData,
   )
 }
+
+export const likeMenu = (id: string) =>
+    api<{ liked?: boolean; likeCount?: number }>(`/menus/${id}/like`, 'POST')
+
+export const unlikeMenu = (id: string) =>
+    api<{ liked?: boolean; likeCount?: number }>(`/menus/${id}/like`, 'DELETE')
 
 export const deleteMenu = (id: string) =>
   api<void>(`/menus/${id}`, 'DELETE')

@@ -16,8 +16,6 @@ export function getMyOrders(): string[] {
       return []
     }
 
-    // Hanya ambil UUID.
-    // Order code lama seperti ORD-1031 dibuang.
     return data.filter(
       (id): id is string =>
         typeof id === 'string' && isUuid(id),
