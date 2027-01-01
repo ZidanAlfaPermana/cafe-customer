@@ -84,7 +84,7 @@ describe("order", () => {
     test("tanpa menunggu job, detail sudah EXPIRED dan tidak bisa dibayar", async () => {
         const id = (await buat().expect(201)).body.data.id;
         await lewatkan(id);
-        const detail = await api().get(`/api/v1/orders/${id}`).expect(200);
+        const detail = await api().get(`/api/v1/orders/${id}`).set(bearer(token)).expect(200);
         expect(detail.body.data.status).toBe("EXPIRED");
         await api().patch(`/api/v1/orders/${id}/status`).set(bearer(token)).send({ status: "PAID" }).expect(422);
     });

@@ -46,7 +46,6 @@ async function bootstrap(): Promise<void> {
     await AppDataSource.initialize();
     logger.info("Database terhubung");
 
-    // cek order kedaluwarsa saat start, lalu tiap 1 menit
     const batalkan = () => ordersService.batalkanOrderKedaluwarsa()
         .then((jumlah) => { if (jumlah) logger.info(`${jumlah} order kedaluwarsa dibatalkan`); })
         .catch((err) => logger.error("Gagal membatalkan order kedaluwarsa", { error: String(err) }));

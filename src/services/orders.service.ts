@@ -7,6 +7,7 @@ import { escapeLike, ListQuery } from "../utils/pagination";
 import { hanyaYangDiisi } from "./user.service";
 
 const BATAS_BAYAR_MS = 15 * 60 * 1000;
+const TAMPIL_SETELAH_SELESAI_MS = 10 * 60 * 1000;
 
 const ALUR_STATUS: Record<OrderStatus, OrderStatus[]> = {
     WAITING_PAYMENT: ["PAID", "EXPIRED", "CANCELED"],
@@ -35,7 +36,7 @@ export class OrdersService {
     async batalkanOrderKedaluwarsa() {
         const hasil = await this.ordersRepo.update(
             { status: "WAITING_PAYMENT", expiresAt: LessThan(new Date()) },
-            { status: "EXPIRED" },
+            { status: "EXPIRED", finishedAt: () => "expires_at" },
         );
         return hasil.affected ?? 0;
     }
@@ -69,6 +70,14 @@ export class OrdersService {
         const data = await this.ordersRepo.findOne({ where: { id }, relations: { items: true, table: true } });
         if (!data) throw new NotFoundError("Orders");
         return data;
+    }
+
+    async getOrdersUntukPelanggan(id: string, sessionId: unknown) {
+        const order = await this.getOrdersById(id);
+        const tersembunyi = order.finishedAt !== null
+            && Date.now() - order.finishedAt.getTime() > TAMPIL_SETELAH_SELESAI_MS;
+        if (order.sessionId !== sessionId || tersembunyi) throw new NotFoundError("Orders");
+        return order;
     }
 
     async buatOrders(data: OrdersBody, sessionId: string) {
@@ -131,6 +140,7 @@ export class OrdersService {
         }
         order.status = status;
         if (status === "PAID") order.paidAt = new Date();
+        if (ALUR_STATUS[status].length === 0) order.finishedAt = new Date();
         return this.ordersRepo.save(order);
     }
 

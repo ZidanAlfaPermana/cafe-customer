@@ -12,4 +12,6 @@ router.post("/", AuthMiddleware.authGuard, ValidationMiddleware.validasi(TablesD
 router.put("/:id", AuthMiddleware.authGuard, ValidationMiddleware.validasi(UuidParamDto, "params"), ValidationMiddleware.validasi(TablesDto), TablesController.updateTables);
 router.delete("/:id", AuthMiddleware.authGuard, ValidationMiddleware.validasi(UuidParamDto, "params"), TablesController.hapusTables);
 
+router.get("/:id/qr", AuthMiddleware.authGuard, ValidationMiddleware.validasi(UuidParamDto, "params"), TablesController.getQrTables);
+
 export default router;

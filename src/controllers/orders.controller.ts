@@ -1,6 +1,3 @@
-import { Request, Response } from "express";
-import { randomUUID } from "crypto";
-import { isUUID } from "class-validator";
 import { asyncHandler } from "../utils/asyncHandler";
 import { response } from "../utils";
 import { buatMeta } from "../utils/pagination";
@@ -8,25 +5,11 @@ import { ambilDto } from "../middlewares/validasi.middleware";
 import { UuidParamDto } from "../dto/common.dto";
 import { ListOrdersQueryDto, OrdersDto, StatusOrdersDto } from "../dto/orders.dto";
 import { ordersService } from "../services";
-import { config } from "../config/env.config";
+import { ambilSesiTamu } from "../utils/sesiTamu";
 import { Orders } from "../entities";
 
 function tampilkanOrder({ sessionId, idempotencyKey, table, ...order }: Orders) {
     return { ...order, table: table && { id: table.id, name: table.name } };
-}
-function ambilSesiTamu(req: Request, res: Response): string {
-    const lama: unknown = req.cookies?.guest_session;
-    if (typeof lama === "string" && isUUID(lama)) return lama;
-
-    const baru = randomUUID();
-    res.cookie("guest_session", baru, {
-        httpOnly: true,
-        secure: config.cookie.secure,
-        sameSite: "strict",
-        path: "/api/v1",
-        maxAge: 24 * 60 * 60 * 1000,
-    });
-    return baru;
 }
 
 export const getSemuaOrders = asyncHandler(async (req, res) => {
@@ -40,7 +23,10 @@ export const getSemuaOrders = asyncHandler(async (req, res) => {
 
 export const getOrdersById = asyncHandler(async (req, res) => {
     const { id } = ambilDto<UuidParamDto>(req, "params");
-    response.sukses(res, tampilkanOrder(await ordersService.getOrdersById(id)));
+    const order = req.user
+        ? await ordersService.getOrdersById(id)
+        : await ordersService.getOrdersUntukPelanggan(id, req.cookies?.guest_session);
+    response.sukses(res, tampilkanOrder(order));
 });
 
 export const buatOrders = asyncHandler(async (req, res) => {

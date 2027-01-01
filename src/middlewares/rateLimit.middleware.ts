@@ -15,3 +15,19 @@ export const loginLimiter = rateLimit({
         });
     },
 });
+
+const batasTamu = (limit: number) => rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => process.env.NODE_ENV === "test",
+    handler: (_req, res) => {
+        res.status(429).json({
+            sukses: false,
+            error: { kode: "RATE_LIMITED", pesan: "Terlalu banyak permintaan, coba lagi nanti" },
+        });
+    },
+});
+export const sesiTamuLimiter = batasTamu(100);
+export const sukaLimiter = batasTamu(300);

@@ -52,3 +52,8 @@ export const hapusTables = asyncHandler(async (req: Request, res: Response) => {
 
     response.sukses(res, [], "Data berhasil dihapus", 204);
 });
+export const getQrTables = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = ambilDto<UuidParamDto>(req, "params");
+    const meja = await tablesService.getTablesById(id);
+    response.sukses(res, { id: meja.id, name: meja.name, qrToken: meja.qr_token });
+});

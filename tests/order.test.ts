@@ -59,13 +59,43 @@ test("total melebihi batas integer -> 422, bukan 500", async () => {
     await api().post("/api/v1/orders").send(bodyOrder(d.table.id, d.menu.id, { items: [{ menuId: d.menu.id, qty: 100 }] })).expect(422);
 });
 
-test("detail publik tanpa sessionId; 404 dan 422", async () => {
-    const o = await pesan();
-    const res = await api().get(`/api/v1/orders/${o.id}`).expect(200);
+const MENIT = 60_000;
+const pesanSebagaiTamu = async () => {
+    const tamu = require("supertest").agent(require("../src/app").app);
+    const res = await tamu.post("/api/v1/orders").send(bodyOrder(d.table.id, d.menu.id)).expect(201);
+    return { tamu, id: res.body.data.id as string };
+};
+
+test("detail: pemesan bisa melihat tanpa sessionId; 404 dan 422", async () => {
+    const { tamu, id } = await pesanSebagaiTamu();
+    const res = await tamu.get(`/api/v1/orders/${id}`).expect(200);
     expect(res.body.data.items).toHaveLength(1);
     expect(res.body.data.sessionId).toBeUndefined();
-    await api().get(`/api/v1/orders/${UUID_KOSONG}`).expect(404);
-    await api().get("/api/v1/orders/abc").expect(422);
+    await tamu.get(`/api/v1/orders/${UUID_KOSONG}`).expect(404);
+    await tamu.get("/api/v1/orders/abc").expect(422);
+});
+
+test("pelanggan lain tidak bisa melihat order, staff bisa", async () => {
+    const { id } = await pesanSebagaiTamu();
+    const lain = await pesanSebagaiTamu();
+    await api().get(`/api/v1/orders/${id}`).expect(404);
+    await lain.tamu.get(`/api/v1/orders/${id}`).expect(404);
+    await api().get(`/api/v1/orders/${id}`).set(bearer(token)).expect(200);
+    await api().get(`/api/v1/orders/${id}`).set(bearer("rusak")).expect(401);
+});
+
+test("10 menit setelah selesai: tersembunyi dari pemesan, tetap ada untuk staff", async () => {
+    const { tamu, id } = await pesanSebagaiTamu();
+    for (const s of ["PAID", "PREPARING", "COMPLETED"]) await status(id, s).expect(200);
+    expect((await db(E.Orders).findOneByOrFail({ id })).finishedAt).not.toBeNull();
+
+    await db(E.Orders).update(id, { finishedAt: new Date(Date.now() - 9 * MENIT) });
+    await tamu.get(`/api/v1/orders/${id}`).expect(200);
+    await db(E.Orders).update(id, { finishedAt: new Date(Date.now() - 11 * MENIT) });
+    await tamu.get(`/api/v1/orders/${id}`).expect(404);
+
+    await api().get(`/api/v1/orders/${id}`).set(bearer(token)).expect(200);
+    expect(await db(E.Orders).count()).toBe(1);
 });
 
 test("staff: list dan filter status", async () => {
@@ -113,7 +143,7 @@ test("nama meja di order ikut berubah saat meja diganti namanya, tanpa membocork
     const { id } = await pesan();
     await db(E.Tables).update(d.table.id, { name: "Teras 5" });
 
-    const detail = await api().get(`/api/v1/orders/${id}`).expect(200);
+    const detail = await api().get(`/api/v1/orders/${id}`).set(bearer(token)).expect(200);
     const list = await api().get("/api/v1/orders").set(bearer(token)).expect(200);
     const ubah = await status(id, "PAID").expect(200);
 

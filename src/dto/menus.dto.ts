@@ -2,7 +2,7 @@ import { IsBoolean, IsBooleanString, IsIn, IsInt, IsOptional, IsString, IsUUID, 
 import { ListQueryDto } from "./common.dto";
 import { Trim } from "./decorators/transform";
 
-export const SORT_MENUS = ["name", "price", "isAvailable", "createdAt"] as const;
+export const SORT_MENUS = ["name", "price", "isAvailable", "createdAt", "popular", "terjual"] as const;
 
 export class ListMenusQueryDto extends ListQueryDto {
     @IsOptional()

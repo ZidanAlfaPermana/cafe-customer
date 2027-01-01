@@ -56,6 +56,9 @@ export class Orders {
     @Column({ name: "paid_at", type: "timestamp", nullable: true })
     paidAt!: Date | null;
 
+    @Column({ name: "finished_at", type: "timestamp", nullable: true })
+    finishedAt!: Date | null;
+
     @Column({ name: "confirmed_by", type: "uuid", nullable: true })
     confirmedBy!: string | null;
 
