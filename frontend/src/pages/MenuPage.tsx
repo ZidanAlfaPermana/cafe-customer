@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { ShoppingCart } from 'lucide-react'
+import { ChevronRight, ShoppingCart } from 'lucide-react'
 import { fetchCategories, fetchProducts } from '../api/menu'
 import { useCart } from '../cart/useCart'
 import Header from '../components/Header'
@@ -26,17 +26,17 @@ export default function MenuPage() {
 
   if (productsQuery.isPending) return <MenuSkeleton />
 
-
   if (productsQuery.isError) {
-  return (
-    <ErrorState
-      title="Menu gagal dimuat"
-      error={productsQuery.error}
-      retrying={productsQuery.isFetching}
-      onRetry={() => productsQuery.refetch()}
-    />
-  )
-}
+    return (
+      <ErrorState
+        title="Menu gagal dimuat"
+        error={productsQuery.error}
+        retrying={productsQuery.isFetching}
+        onRetry={() => productsQuery.refetch()}
+      />
+    )
+  }
+
   const tabs = [{ id: null, name: 'All' }, ...(categoriesQuery.data ?? [])]
 
   return (
@@ -61,7 +61,9 @@ export default function MenuPage() {
               type="button"
               onClick={() => setCategoryId(c.id)}
               className={`shrink-0 cursor-pointer rounded-full px-5 py-2 text-sm font-semibold transition ${
-                categoryId === c.id ? 'bg-[#603a1f] text-white' : 'bg-[#eee5d8] text-stone-800 hover:bg-[#e5d9c7]'
+                categoryId === c.id
+                  ? 'bg-[#603a1f] text-white'
+                  : 'bg-[#eee5d8] text-stone-800 hover:bg-[#e5d9c7]'
               }`}
             >
               {c.name}
@@ -78,15 +80,18 @@ export default function MenuPage() {
             {visible.map((p) => (
               <li
                 key={p.id}
-                className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200/60 transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200/70 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-[#603a1f]/35"
               >
-                <Link to={`/menu/${p.id}`} className="relative block aspect-[4/3] w-full overflow-hidden bg-[#f3ede4]">
+                <Link
+                  to={`/menu/${p.id}`}
+                  className="relative block aspect-[4/3] w-full overflow-hidden bg-[#f3ede4]"
+                >
                   <img
                     src={p.imageUrl ?? '/icon-192.png'}
                     alt={p.name}
                     loading="lazy"
                     className={`h-full w-full object-cover object-center transition duration-300 group-hover:scale-105 ${
-                      !p.isAvailable ? 'grayscale opacity-75' : ''
+                      !p.isAvailable ? 'opacity-75 grayscale' : ''
                     }`}
                   />
                   {!p.isAvailable && (
@@ -97,10 +102,11 @@ export default function MenuPage() {
                 </Link>
 
                 <div className="flex flex-1 flex-col justify-between p-3">
-                  <Link to={`/menu/${p.id}`} className="block">
-                    <p className="line-clamp-1 text-sm font-semibold text-stone-900 group-hover:text-[#603a1f]">
+                  <Link to={`/menu/${p.id}`} className="flex items-center gap-0.5">
+                    <span className="line-clamp-1 text-sm font-semibold text-stone-900 underline decoration-stone-300 decoration-1 underline-offset-4 transition group-hover:text-[#603a1f] group-hover:decoration-[#603a1f]">
                       {p.name}
-                    </p>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#603a1f]" />
                   </Link>
 
                   <div className="mt-2.5 flex items-center justify-between gap-2">
